@@ -11,6 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "images:migrate": "tsx scripts/migrate-images.ts",
     "db:studio": "drizzle-kit studio",
     "admin:setup": "tsx scripts/admin-setup.ts",
     "test": "node scripts/test-e2e.mjs"
