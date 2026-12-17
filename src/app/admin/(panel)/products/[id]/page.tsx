@@ -11,7 +11,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
   const id = Number((await params).id);
   const product = Number.isInteger(id) ? await getProductForAdmin(id) : null;
   if (!product) notFound();
-  const [categories, { leagues }] = await Promise.all([listCategories(true), getSettings()]);
+  const [categories, { leagues, fabrics }] = await Promise.all([listCategories(true), getSettings()]);
 
   return (
     <div className="max-w-4xl">
@@ -19,6 +19,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
       <ProductForm
         key={product.id}
         leagues={leagues}
+        fabrics={fabrics}
         categories={categories.map(({ id, name }) => ({ id, name }))}
         initial={{
           id: product.id,
@@ -39,6 +40,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           colors: product.colors.join(", "),
           features: product.features.join(String.fromCharCode(10)),
           specifications: product.specifications.map((spec) => `${spec.label}: ${spec.value}`).join(String.fromCharCode(10)),
+          fabrics: product.fabrics,
           isFeatured: product.isFeatured,
           isPopular: product.isPopular,
           isCurrentSeason: product.isCurrentSeason,

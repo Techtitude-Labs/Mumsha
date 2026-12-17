@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
 
 function InfoRow({ icon: Icon, title, children }: { icon: typeof Truck; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3 border-t py-4">
+    <div className="flex gap-3 rounded-lg border bg-neutral-50 p-4">
       <Icon className="mt-0.5 size-4 shrink-0" />
       <div>
         <p className="text-[13px] font-bold">{title}</p>
@@ -68,8 +68,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <ProductGallery key={product.id} images={product.images} name={product.name} />
 
         <div className="px-4 pt-4 sm:px-0 md:row-span-2 md:pt-0">
-          <h1 className="text-lg leading-snug font-semibold md:text-xl">{product.name}</h1>
-          <p className="mt-2 mb-3 flex items-center gap-2 text-xs">
+          <p className="mb-1 text-[11px] font-bold tracking-widest text-muted-foreground uppercase">{product.category.name}</p>
+          <h1 className="text-xl leading-tight font-bold md:text-2xl">{product.name}</h1>
+          <p className="mt-2 mb-4 flex items-center gap-2 text-xs">
             {count > 0 ? (
               <>
                 <Stars value={reviews.average} />
@@ -85,7 +86,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           <PurchasePanel key={product.id} product={product} />
 
-          <div className="mt-5">
+          <div className="mt-5 space-y-3">
             <InfoRow icon={Truck} title="Delivery across Sri Lanka">
               {settings.deliveryFee === 0 ? "Free delivery." : `Delivery from ${lkr(settings.localDistrict ? Math.min(settings.localDeliveryFee, settings.deliveryFee) : settings.deliveryFee)}.`}
               {settings.freeDeliveryThreshold > 0 && ` Free on orders over ${lkr(settings.freeDeliveryThreshold)}.`}{" "}

@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `fabrics` text DEFAULT '[]' NOT NULL;

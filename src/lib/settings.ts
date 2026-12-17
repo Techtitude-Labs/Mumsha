@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DISTRICTS, LEAGUES } from "./constants";
-import { bulkPricingSchema } from "./bulk-pricing";
+import { bulkPricingSchema, fabricsSchema } from "./bulk-pricing";
 import { MAX_LOGOS, slugSchema, withSlugs } from "./home-logos";
 import { menuSchema } from "./menu";
 
@@ -39,6 +39,7 @@ export const settingsSchema = z.object({
   shopName: text(60).min(2),
   menu: menuSchema,
   bulkPricing: bulkPricingSchema,
+  fabrics: fabricsSchema,
   logoUrl: optionalImage,
   announcement: text(120),
   heroTitle: text(60).min(2),
@@ -71,6 +72,8 @@ export const DEFAULT_SETTINGS: Settings = {
   companies: [],
   // Empty means each product shows its own price.
   bulkPricing: [],
+  // Fabrics with their own bulk prices; products pick from this list.
+  fabrics: [],
   logoUrl: "/logos/logo-wide.png",
   announcement: "Discover Our Latest Collection – Explore Now",
   heroTitle: "Claim Your Favourite Jerseys",

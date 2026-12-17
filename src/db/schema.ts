@@ -13,11 +13,7 @@ import {
   BULK_STATUSES,
   GENDERS,
   KIT_TYPES,
-  ORDER_STATUSES,
-  PAYMENT_METHODS,
-  PAYMENT_STATUSES,
   REVIEW_STATUSES,
-  STOCK_STATES,
 } from "../lib/constants";
 
 // All money columns are whole Sri Lankan rupees (integers).
@@ -85,6 +81,8 @@ export const products = sqliteTable(
     colors: text("colors", { mode: "json" }).$type<string[]>().notNull().default([]),
     features: text("features", { mode: "json" }).$type<string[]>().notNull().default([]),
     specifications: text("specifications", { mode: "json" }).$type<{ label: string; value: string }[]>().notNull().default([]),
+    // Fabric choices; names from the Fabrics list on the Bulk Pricing page.
+    fabrics: text("fabrics", { mode: "json" }).$type<string[]>().notNull().default([]),
     isFeatured: integer("is_featured", { mode: "boolean" }).notNull().default(false),
     isPopular: integer("is_popular", { mode: "boolean" }).notNull().default(false),
     isCurrentSeason: integer("is_current_season", { mode: "boolean" }).notNull().default(false),
@@ -196,85 +194,6 @@ export const addresses = sqliteTable(
   (t) => [index("addresses_customer_idx").on(t.customerId)],
 );
 
-export const orders = sqliteTable(
-  "orders",
-  {
-    id: id(),
-    orderNumber: text("order_number").notNull().unique(),
-    // Secret that lets the buyer (and nobody else) view their order without an account.
-    accessToken: text("access_token").notNull(),
-    // Sent by the browser so a double-click or retry cannot create two orders.
-    idempotencyKey: text("idempotency_key").notNull().unique(),
-    customerId: integer("customer_id")
-      .notNull()
-      .references(() => customers.id, { onDelete: "restrict" }),
-    addressId: integer("address_id")
-      .notNull()
-      .references(() => addresses.id, { onDelete: "restrict" }),
-    // Copied onto the order so later orders cannot rewrite its history.
-    customerName: text("customer_name").notNull(),
-    customerMobile: text("customer_mobile").notNull(),
-    customerWhatsapp: text("customer_whatsapp"),
-    status: text("status", { enum: ORDER_STATUSES }).notNull().default("pending"),
-    stockState: text("stock_state", { enum: STOCK_STATES }).notNull().default("reserved"),
-    subtotal: integer("subtotal").notNull(),
-    deliveryFee: integer("delivery_fee").notNull(),
-    total: integer("total").notNull(),
-    instructions: text("instructions").notNull().default(""),
-    adminNote: text("admin_note").notNull().default(""),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (t) => [
-    index("orders_status_idx").on(t.status),
-    index("orders_created_idx").on(t.createdAt),
-    index("orders_mobile_idx").on(t.customerMobile),
-    index("orders_customer_idx").on(t.customerId),
-  ],
-);
-
-export const orderItems = sqliteTable(
-  "order_items",
-  {
-    id: id(),
-    orderId: integer("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    productId: integer("product_id").references(() => products.id, { onDelete: "set null" }),
-    productSizeId: integer("product_size_id").references(() => productSizes.id, {
-      onDelete: "set null",
-    }),
-    productName: text("product_name").notNull(),
-    size: text("size").notNull(),
-    color: text("color").notNull().default(""),
-    imageUrl: text("image_url"),
-    unitPrice: integer("unit_price").notNull(),
-    quantity: integer("quantity").notNull(),
-    lineTotal: integer("line_total").notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    index("order_items_order_idx").on(t.orderId),
-    index("order_items_product_idx").on(t.productId),
-    check("order_items_quantity_positive", sql`${t.quantity} > 0`),
-  ],
-);
-
-export const payments = sqliteTable("payments", {
-  id: id(),
-  orderId: integer("order_id")
-    .notNull()
-    .unique()
-    .references(() => orders.id, { onDelete: "cascade" }),
-  method: text("method", { enum: PAYMENT_METHODS }).notNull(),
-  status: text("status", { enum: PAYMENT_STATUSES }).notNull().default("unpaid"),
-  amount: integer("amount").notNull(),
-  reference: text("reference").notNull().default(""),
-  paidAt: integer("paid_at", { mode: "timestamp" }),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
-});
-
 export const siteSettings = sqliteTable("site_settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
@@ -336,6 +255,7 @@ export const bulkRequests = sqliteTable(
     quantity: integer("quantity").notNull(),
     sizes: text("sizes", { mode: "json" }).$type<{ size: string; quantity: number }[]>().notNull().default([]),
     colors: text("colors").notNull().default(""),
+    fabric: text("fabric").notNull().default(""),
     customisation: text("customisation").notNull().default(""),
     message: text("message").notNull().default(""),
     status: text("status", { enum: BULK_STATUSES }).notNull().default("new"),
@@ -400,26 +320,10 @@ export const inventoryRelations = relations(inventory, ({ one }) => ({
 
 export const customersRelations = relations(customers, ({ many }) => ({
   addresses: many(addresses),
-  orders: many(orders),
 }));
 
 export const addressesRelations = relations(addresses, ({ one }) => ({
   customer: one(customers, { fields: [addresses.customerId], references: [customers.id] }),
-}));
-
-export const ordersRelations = relations(orders, ({ one, many }) => ({
-  customer: one(customers, { fields: [orders.customerId], references: [customers.id] }),
-  address: one(addresses, { fields: [orders.addressId], references: [addresses.id] }),
-  items: many(orderItems),
-  payment: one(payments, { fields: [orders.id], references: [payments.orderId] }),
-}));
-
-export const orderItemsRelations = relations(orderItems, ({ one }) => ({
-  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
-}));
-
-export const paymentsRelations = relations(payments, ({ one }) => ({
-  order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
 }));
 
 /** Uploaded pictures, kept in the database so they travel with it. Served from /media/<id>. */

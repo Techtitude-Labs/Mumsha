@@ -1,0 +1,1 @@
+ALTER TABLE `bulk_requests` ADD `fabric` text DEFAULT '' NOT NULL;

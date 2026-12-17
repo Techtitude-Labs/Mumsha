@@ -15,6 +15,7 @@ import {
   type Gender,
   type KitType,
 } from "@/lib/constants";
+import type { FabricPricing } from "@/lib/bulk-pricing";
 import { api } from "./client";
 import { ConfirmButton } from "./confirm-button";
 import { ImageField, UploadButton } from "./image-upload";
@@ -52,6 +53,7 @@ export type ProductFormValues = {
   isActive: boolean;
   images: ImageRow[];
   sizes: SizeRow[];
+  fabrics: string[];
 };
 
 const newSize = (key: number, size: string): SizeRow => ({
@@ -80,6 +82,7 @@ const EMPTY: ProductFormValues = {
   isActive: true,
   images: [],
   sizes: ["S", "M", "L", "XL"].map((size, i) => newSize(i + 1, size)),
+  fabrics: [],
 };
 
 const lines = (text: string) => text.split(String.fromCharCode(10)).map((line) => line.trim()).filter(Boolean);
@@ -100,10 +103,12 @@ const FLAGS = [
 export function ProductForm({
   categories,
   leagues,
+  fabrics: fabricOptions,
   initial = EMPTY,
 }: {
   categories: { id: number; name: string }[];
   leagues: { slug: string; name: string }[];
+  fabrics: FabricPricing[];
   initial?: ProductFormValues;
 }) {
   const router = useRouter();
@@ -123,6 +128,16 @@ export function ProductForm({
       return { ...v, sizes: [...v.sizes, newSize(key, SIZE_OPTIONS.find((o) => !used.has(o)) ?? "")] };
     });
   }
+
+  const hasFabrics = values.fabrics.length > 0;
+  // The shop needs one base price on file; with fabrics it is the lowest bulk price set for them.
+  const fabricPrices = fabricOptions
+    .filter((f) => values.fabrics.includes(f.name))
+    .flatMap((f) => f.tiers.map((t) => t.priceFrom))
+    .filter((p) => p > 0);
+  const lowestFabricPrice = fabricPrices.length ? Math.min(...fabricPrices) : Number(values.price) || 1;
+  const toggleFabric = (name: string) =>
+    setValues((v) => ({ ...v, fabrics: v.fabrics.includes(name) ? v.fabrics.filter((f) => f !== name) : [...v.fabrics, name] }));
 
   function moveImage(index: number, by: -1 | 1) {
     const images = [...values.images];
@@ -152,11 +167,13 @@ export function ProductForm({
       railBackUrl: values.rail.back || null,
       railSideUrl: values.rail.side || null,
       description: values.description,
-      price: Number(values.price),
-      discountPrice: values.discountPrice ? Number(values.discountPrice) : null,
+      // Fabric-priced products have no single price: the lowest fabric price stands in.
+      price: hasFabrics ? lowestFabricPrice : Number(values.price),
+      discountPrice: hasFabrics || !values.discountPrice ? null : Number(values.discountPrice),
       colors: [...new Set(values.colors.split(",").map((c) => c.trim()).filter(Boolean))],
       features: lines(values.features),
       specifications,
+      fabrics: values.fabrics,
       isFeatured: values.isFeatured,
       isPopular: values.isPopular,
       isCurrentSeason: values.isCurrentSeason,
@@ -272,17 +289,36 @@ export function ProductForm({
         </div>
       </Panel>
 
-      <Panel title="Price (whole rupees)">
+      {!hasFabrics && <Panel title="Price (whole rupees)">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold">
             Price (LKR)
-            <input required type="number" min={1} step={1} value={values.price} onChange={(e) => set("price", e.target.value)} className={field} />
+            <input required={!hasFabrics} type="number" min={1} step={1} value={values.price} onChange={(e) => set("price", e.target.value)} className={field} />
           </label>
           <label className="block text-sm font-semibold">
             Discounted price (LKR, leave empty for none)
             <input type="number" min={1} step={1} value={values.discountPrice} onChange={(e) => set("discountPrice", e.target.value)} className={field} />
           </label>
         </div>
+      </Panel>}
+
+      <Panel title="Fabric (optional)">
+        <p className="mb-3 text-xs text-muted-foreground">
+          Choose the fabrics this product comes in. Customers pick one on the product page and see its bulk prices by quantity. Add or change fabrics and their prices on the{" "}
+          <Link href="/admin/bulk-pricing" className="font-semibold underline">Bulk Pricing</Link> page. When fabrics are chosen, they replace the single price below.
+        </p>
+        {fabricOptions.length === 0 ? (
+          <p className="text-sm">No fabrics yet. Add them on the Bulk Pricing page first.</p>
+        ) : (
+          <div className="flex flex-wrap gap-5">
+            {fabricOptions.map((f) => (
+              <label key={f.name} className="flex items-center gap-2 text-sm font-semibold">
+                <input type="checkbox" checked={values.fabrics.includes(f.name)} onChange={() => toggleFabric(f.name)} className="size-4 accent-brand" />
+                {f.name}
+              </label>
+            ))}
+          </div>
+        )}
       </Panel>
 
       <Panel title="Photos">
@@ -381,7 +417,7 @@ export function ProductForm({
         </button>
         <Link href="/admin/products" className={outlineButton}>Cancel</Link>
         {values.id && (
-          <ConfirmButton title="Delete product?" message={`"${values.name}" will leave the shop. Past orders will keep their details.`} onConfirm={remove} disabled={busy} className={`${outlineButton} ml-auto text-destructive`}>
+          <ConfirmButton title="Delete product?" message={`"${values.name}" will leave the shop. Past bulk requests keep their details.`} onConfirm={remove} disabled={busy} className={`${outlineButton} ml-auto text-destructive`}>
             <Trash2 className="size-4" /> Delete product
           </ConfirmButton>
         )}

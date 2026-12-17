@@ -8,9 +8,6 @@ import {
   MAX_CART_LINES,
   MAX_PRODUCT_IMAGES,
   MAX_QUANTITY_PER_LINE,
-  ORDER_STATUSES,
-  PAYMENT_METHODS,
-  PAYMENT_STATUSES,
   REVIEW_STATUSES,
   type BannerPlacement,
 } from "./constants";
@@ -55,25 +52,6 @@ export const customerSchema = z.object({
   instructions: z.string().trim().max(500).default(""),
 });
 
-export const createOrderSchema = z.object({
-  idempotencyKey: z.uuid(),
-  customer: customerSchema,
-  paymentMethod: z.enum(PAYMENT_METHODS, { error: "Choose a payment method" }),
-  items: z.array(cartLineSchema).min(1, "Your cart is empty").max(MAX_CART_LINES),
-});
-export type CreateOrderInput = z.infer<typeof createOrderSchema>;
-
-export const updateOrderSchema = z
-  .object({
-    status: z.enum(ORDER_STATUSES),
-    paymentStatus: z.enum(PAYMENT_STATUSES),
-    paymentReference: z.string().trim().max(100),
-    adminNote: z.string().trim().max(1000),
-  })
-  .partial()
-  .strict();
-export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
-
 const sizeSchema = z.object({
   id: z.number().int().positive().optional(),
   size: z.string().trim().min(1, "Size name is required").max(20),
@@ -98,6 +76,7 @@ const productFields = {
   specifications: z
     .array(z.object({ label: z.string().trim().min(1, "Give each specification a name").max(40), value: z.string().trim().min(1, "Give each specification a value").max(120) }))
     .max(20),
+  fabrics: z.array(z.string().trim().min(1).max(40)).max(12),
   isFeatured: z.boolean(),
   isPopular: z.boolean(),
   isCurrentSeason: z.boolean(),
@@ -135,6 +114,7 @@ export const createProductSchema = z
     railSideUrl: productFields.railSideUrl.default(null),
     features: productFields.features.default([]),
     specifications: productFields.specifications.default([]),
+    fabrics: productFields.fabrics.default([]),
   })
   .refine(discountBelowPrice, discountMessage);
 export type ProductInput = z.infer<typeof createProductSchema>;
@@ -197,6 +177,7 @@ export const bulkRequestSchema = z
     quantity: z.number({ error: "Enter how many you need" }).int("Enter a whole number").min(1, "Enter how many you need").max(100_000),
     sizes: z.array(z.object({ size: z.string().trim().min(1).max(20), quantity: z.number().int().min(1).max(100_000) })).max(20).default([]),
     colors: z.string().trim().max(200).default(""),
+    fabric: z.string().trim().max(40).default(""),
     customisation: z.string().trim().max(1000).default(""),
     message: z.string().trim().max(1000).default(""),
     website: honeypot,

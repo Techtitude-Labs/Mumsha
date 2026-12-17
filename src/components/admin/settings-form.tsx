@@ -46,7 +46,7 @@ export function SettingsForm({ initial, categories }: { initial: Settings; categ
         // An untouched standard menu is saved as empty, so new categories keep appearing in it.
         const standard = JSON.stringify(values.menu) === JSON.stringify(defaultMenu(categories, initial.leagues));
         // Bulk pricing and the logos have their own pages; leaving them out keeps this form from overwriting newer ones.
-        const rest = { ...values, bulkPricing: undefined, leagues: undefined, companies: undefined };
+        const rest = { ...values, bulkPricing: undefined, fabrics: undefined, leagues: undefined, companies: undefined };
         run(() => api("/api/admin/settings", "PATCH", standard ? { ...rest, menu: [] } : rest), "Settings saved");
       }}
     >

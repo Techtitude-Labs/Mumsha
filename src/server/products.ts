@@ -17,7 +17,6 @@ import { db, withTransaction, type Tx } from "@/db";
 import {
   categories,
   inventory,
-  orderItems,
   productImages,
   productSizes,
   products,
@@ -89,6 +88,7 @@ export function toProductView(row: ProductRecord): ProductView {
     specifications: row.specifications,
     images: row.images.map((i) => ({ url: i.url, alt: i.alt || row.name })),
     sizes,
+    fabrics: row.fabrics,
   };
 }
 
@@ -267,17 +267,8 @@ async function writeSizes(tx: Tx, productId: number, sizes: ProductInput["sizes"
   }
 
   for (const removed of existing.filter((s) => !kept.has(s.id))) {
-    const [ordered] = await tx
-      .select({ total: count() })
-      .from(orderItems)
-      .where(eq(orderItems.productSizeId, removed.id));
-    if (ordered.total > 0) {
-      // Past and pending orders still need this row, so hide it instead.
-      await tx.update(productSizes).set({ isActive: false }).where(eq(productSizes.id, removed.id));
-    } else {
-      await tx.delete(inventory).where(eq(inventory.productSizeId, removed.id));
-      await tx.delete(productSizes).where(eq(productSizes.id, removed.id));
-    }
+    await tx.delete(inventory).where(eq(inventory.productSizeId, removed.id));
+    await tx.delete(productSizes).where(eq(productSizes.id, removed.id));
   }
 }
 
@@ -335,18 +326,6 @@ export async function deleteProduct(id: number): Promise<{ archived: boolean }> 
       .from(products)
       .where(and(eq(products.id, id), isNull(products.archivedAt)));
     if (!current) throw notFoundError("Product");
-
-    const [ordered] = await tx
-      .select({ total: count() })
-      .from(orderItems)
-      .where(eq(orderItems.productId, id));
-    if (ordered.total > 0) {
-      await tx
-        .update(products)
-        .set({ archivedAt: new Date(), isActive: false })
-        .where(eq(products.id, id));
-      return { archived: true, images: [] as string[] };
-    }
 
     const images = await tx.select().from(productImages).where(eq(productImages.productId, id));
     // Keep the feedback; it just no longer points at a jersey.

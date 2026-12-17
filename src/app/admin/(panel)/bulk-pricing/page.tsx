@@ -5,11 +5,11 @@ import { getSettings } from "@/server/settings";
 
 export default async function BulkPricingPage() {
   await requireAdminPage();
-  const { bulkPricing, currency } = await getSettings();
+  const { bulkPricing, fabrics, currency } = await getSettings();
   return (
     <div className="max-w-3xl">
       <PageTitle title="Bulk Pricing" />
-      <BulkPricingForm initial={bulkPricing} currency={currency} />
+      <BulkPricingForm initial={bulkPricing} fabrics={fabrics} currency={currency} />
     </div>
   );
 }

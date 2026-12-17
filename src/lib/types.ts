@@ -30,6 +30,8 @@ export type ProductView = {
   specifications: { label: string; value: string }[];
   images: { url: string; alt: string }[];
   sizes: SizeView[];
+  /** Fabric names offered; their bulk prices live in the shop settings. */
+  fabrics: string[];
 };
 
 export type QuoteLine = {

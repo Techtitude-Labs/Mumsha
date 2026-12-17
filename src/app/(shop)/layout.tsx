@@ -26,7 +26,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
   ).flatMap((s) => (s.href ? [{ name: s.name, href: s.href }] : []));
 
   return (
-    <WhatsAppNumberProvider number={settings.whatsappNumber} tiers={settings.bulkPricing}>
+    <WhatsAppNumberProvider number={settings.whatsappNumber} tiers={settings.bulkPricing} fabrics={settings.fabrics}>
       <CurrencyLabel currency={settings.currency} />
       <Preloader />
       <AnnouncementBar text={settings.announcement} />
