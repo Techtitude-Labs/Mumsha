@@ -55,7 +55,7 @@ export function GarmentImages({ images, onChange }: { images: string[]; onChange
       </p>
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {images.map((url, i) => (
-          <li key={i} className="space-y-1">
+          <li key={i} className="flex flex-col gap-1">
             <p className="text-sm font-semibold">Picture {i + 1}</p>
             {url ? (
               // eslint-disable-next-line @next/next/no-img-element -- admin preview
@@ -63,13 +63,17 @@ export function GarmentImages({ images, onChange }: { images: string[]; onChange
             ) : (
               <div className="flex aspect-[3/2] w-full items-center justify-center border border-dashed text-xs text-muted-foreground">Empty</div>
             )}
-            {url && <ImageInfo key={url} url={url} />}
-            <UploadButton label={url ? "Replace" : "Upload"} onUpload={(image) => onChange(i, image.url)} />
-            {url && (
-              <button type="button" onClick={() => onChange(i, "")} className={dangerButton}>
-                Remove
-              </button>
-            )}
+            <div className="min-h-24 flex-1">{url && <ImageInfo key={url} url={url} />}</div>
+            <div className="mt-1 flex flex-col gap-1 [&>*]:w-full [&>*]:justify-center">
+              <UploadButton label={url ? "Replace" : "Upload"} onUpload={(image) => onChange(i, image.url)} />
+              {url ? (
+                <button type="button" onClick={() => onChange(i, "")} className={dangerButton}>
+                  Remove
+                </button>
+              ) : (
+                <div aria-hidden className="h-9" />
+              )}
+            </div>
           </li>
         ))}
       </ul>

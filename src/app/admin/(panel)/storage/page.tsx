@@ -1,4 +1,5 @@
 import { MediaDelete } from "@/components/admin/media-delete";
+import { StorageCard } from "@/components/admin/storage-card";
 import { PageTitle, Panel } from "@/components/admin/ui";
 import { requireAdminPage } from "@/server/auth";
 import { databaseLocation, listMedia, storageStats, usedMediaIds } from "@/server/media";
@@ -11,8 +12,6 @@ export default async function StoragePage() {
   const [stats, pictures, used] = await Promise.all([storageStats(), listMedia(), usedMediaIds()]);
   const where = databaseLocation();
   const figures = [
-    ["Database", where.label],
-    ["Database size", size(stats.databaseBytes)],
     ["Stored pictures", `${stats.pictureCount} (${size(stats.pictureBytes)})`],
     ["Not used anywhere", String(pictures.filter((p) => !used.has(p.id)).length)],
   ];
@@ -20,7 +19,8 @@ export default async function StoragePage() {
   return (
     <div className="max-w-5xl space-y-5">
       <PageTitle title="Storage" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StorageCard showDetails={false} />
+      <div className="grid gap-3 sm:grid-cols-2">
         {figures.map(([label, value]) => (
           <Panel key={label}>
             <p className="text-xs font-semibold text-muted-foreground uppercase">{label}</p>
