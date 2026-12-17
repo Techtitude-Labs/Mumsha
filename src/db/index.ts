@@ -30,6 +30,24 @@ export const db = new Proxy({} as Db, {
   },
 });
 
+/**
+ * Retries a read when the remote database drops the connection, opening a fresh client each time.
+ * Only use it for reads and other safe-to-repeat work.
+ */
+export async function withRetry<T>(work: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await work();
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+      globalForDb.libsql?.close();
+      globalForDb.libsql = undefined;
+      globalForDb.drizzle = undefined;
+      await new Promise((resolve) => setTimeout(resolve, 150 * attempt));
+    }
+  }
+}
+
 function isBusy(error: unknown): boolean {
   for (let e = error as { code?: string; message?: string; cause?: unknown } | undefined; e; ) {
     if (e.code?.startsWith("SQLITE_BUSY") || e.message?.includes("SQLITE_BUSY")) return true;

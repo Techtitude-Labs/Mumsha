@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { db } from "@/db";
+import { db, withRetry } from "@/db";
 import { admins } from "@/db/schema";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { readSession, SESSION_COOKIE, SESSION_SECONDS, signSession } from "@/lib/session-token";
@@ -20,7 +20,7 @@ export const getAdmin = cache(async () => {
   const store = await cookies();
   const session = await readSession(store.get(SESSION_COOKIE)?.value);
   if (!session) return null;
-  const [admin] = await db.select().from(admins).where(eq(admins.id, session.adminId));
+  const [admin] = await withRetry(() => db.select().from(admins).where(eq(admins.id, session.adminId)));
   if (!admin || admin.sessionVersion !== session.version) return null;
   // Changing ADMIN_EMAIL revokes the previous admin immediately.
   if (admin.email !== configuredAdmin()?.email) return null;
