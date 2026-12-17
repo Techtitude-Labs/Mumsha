@@ -57,13 +57,7 @@ export const KIT_TYPE_LABELS: Record<KitType, string> = {
 
 export const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "Kids 24", "Kids 28", "Kids 32"];
 
-export const LEAGUES = [
-  { slug: "la-liga", name: "La Liga" },
-  { slug: "premier-league", name: "Premier League" },
-  { slug: "ligue-1", name: "Ligue 1" },
-  { slug: "bundesliga", name: "Bundesliga" },
-  { slug: "serie-a", name: "Serie A" },
-] as const;
+export const LEAGUES: readonly { slug: string; name: string }[] = [];
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest Arrivals" },

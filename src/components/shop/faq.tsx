@@ -2,9 +2,19 @@ import { Plus } from "lucide-react";
 
 const QUESTIONS = [
   {
-    question: "How do I order?",
+    question: "How do bulk orders work?",
     answer:
-      "Tap Enquire on WhatsApp on any product, or Request Bulk Order for team and bulk quantities. We will confirm price, availability, payment and delivery with you in the chat.",
+      "Every jersey is made to order for teams, schools, companies and groups. 1) Choose a design and tap Request Bulk Order. 2) Tell us your quantity, sizes, colours and any names, numbers or logos. 3) We reply with the final price and a production time. 4) Once you confirm and pay, we make your order. 5) We deliver it to you.",
+  },
+  {
+    question: "How much does a bulk order cost?",
+    answer:
+      "The price per piece falls as the quantity rises. Each product page shows a price guide by quantity. The final price depends on your quantity and customisation, and we confirm it with you before anything is made.",
+  },
+  {
+    question: "Can I add names, numbers or a logo?",
+    answer:
+      "Yes. Write what you need in the Customisation box when you request your order, or send your logo on WhatsApp. We will show you what it will look like before we start.",
   },
   {
     question: "Shipping and Returns Info",
@@ -14,7 +24,12 @@ const QUESTIONS = [
   {
     question: "How do I choose the right size?",
     answer:
-      "Player editions fit close to the body, so many customers choose one size up. If you are unsure, message us with your height and chest measurement.",
+      "Player editions fit close to the body, so many customers choose one size up. For a bulk order, list how many of each size you need in your request. If you are unsure, message us with a few sample heights and chest measurements and we will suggest the split.",
+  },
+  {
+    question: "How long does production take?",
+    answer:
+      "Every order is made after you confirm it, so there is no ready stock. We give you a production time with your price, and it depends on the quantity and the customisation.",
   },
 ];
 

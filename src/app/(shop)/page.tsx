@@ -122,7 +122,7 @@ export default async function HomePage() {
       <section className="wrap pt-12 text-center">
         <h2 className="section-title">Frequently Asked Questions</h2>
         <p className="mx-auto mt-3 max-w-lg text-sm">
-          These are the questions we get asked the most. If you’re still unsure about something, don’t hesitate to contact us, we’re here to help.
+          Everything you need to know about ordering jerseys in bulk for your team, school or company, from the first request to delivery. Still unsure? Message us and we will help.
         </p>
         {settings.instagramUrl && (
           <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="mt-3 inline-block">
@@ -140,7 +140,7 @@ export default async function HomePage() {
         <div className="flex flex-col items-center justify-between gap-4 bg-[#0b3d2e] p-6 text-center text-white sm:flex-row sm:text-left">
           <div>
             <h2 className="text-xl font-bold uppercase sm:text-2xl">Order or ask on WhatsApp</h2>
-            <p className="mt-1 text-sm text-white/80">Check sizes, request a custom name and number, or follow up on your order.</p>
+            <p className="mt-1 text-sm text-white/80">Planning a bulk order? Send your quantity, sizes and custom names or logos, and we will reply with a price and timeline.</p>
           </div>
           {chat ? (
             <a href={chat} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-2 bg-[#25d366] px-6 py-3 text-sm font-bold text-black uppercase">
@@ -155,8 +155,7 @@ export default async function HomePage() {
       {(settings.leagues.length > 0 || settings.companies.length > 0) && (
         <section className="wrap space-y-8 py-10 text-center">
           <h2 className="text-xl font-bold tracking-wide uppercase sm:text-2xl">Leagues &amp; Companies We Work With</h2>
-          <LogoWall title="Leagues" items={settings.leagues.map((l) => ({ ...l, href: `/shop?league=${l.slug}` }))} />
-          <LogoWall title="Companies" items={settings.companies} />
+          <LogoWall items={[...settings.leagues.map((l) => ({ ...l, href: `/shop?league=${l.slug}` })), ...settings.companies]} />
         </section>
       )}
 
