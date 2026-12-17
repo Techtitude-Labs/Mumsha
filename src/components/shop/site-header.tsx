@@ -81,18 +81,9 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
             </SheetTrigger>
             <SheetContent side="left" className="w-72 overflow-y-auto border-0 bg-brand text-white">
               <SheetTitle className="px-5 pt-5 text-lg font-bold text-white uppercase">Menu</SheetTitle>
-              <nav className="flex flex-col gap-1 px-5 pb-8" onClick={() => setMenuOpen(false)}>
+              <nav className="flex flex-col gap-1 px-5 pb-8">
                 {[{ label: "Shop all", href: "/shop", children: [] }, ...menu].map((item, i) => (
-                  <div key={i} className="border-b border-white/15 py-3 text-[13px] font-medium tracking-wider uppercase">
-                    {item.href ? (
-                      <Link href={item.href} className="block">{item.label}</Link>
-                    ) : (
-                      <p className="opacity-70">{item.label}</p>
-                    )}
-                    {item.children.map((child, c) => (
-                      <Link key={c} href={child.href} className="block pt-3 pl-4 normal-case">{child.label}</Link>
-                    ))}
-                  </div>
+                  <MobileItem key={i} item={item} onNavigate={() => setMenuOpen(false)} />
                 ))}
               </nav>
             </SheetContent>
@@ -168,5 +159,34 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
         )}
       </header>
     </>
+  );
+}
+
+function MobileItem({ item, onNavigate }: { item: MenuItem; onNavigate: () => void }) {
+  const [open, setOpen] = useState(false);
+  const hasChildren = item.children.length > 0;
+
+  return (
+    <div className="border-b border-white/15 text-[13px] font-medium tracking-wider uppercase">
+      <div className="flex items-center justify-between">
+        {item.href ? (
+          <Link href={item.href} className="block flex-1 py-3" onClick={onNavigate}>{item.label}</Link>
+        ) : (
+          <button type="button" className="flex-1 py-3 text-left opacity-70" onClick={() => setOpen((o) => !o)}>{item.label}</button>
+        )}
+        {hasChildren && (
+          <button type="button" className="p-3 -mr-3" aria-label={`${open ? "Collapse" : "Expand"} ${item.label}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
+          </button>
+        )}
+      </div>
+      {hasChildren && open && (
+        <div className="pb-2">
+          {item.children.map((child, c) => (
+            <Link key={c} href={child.href} className="block py-2.5 pl-4 normal-case" onClick={onNavigate}>{child.label}</Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

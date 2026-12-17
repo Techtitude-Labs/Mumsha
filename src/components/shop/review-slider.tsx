@@ -21,7 +21,7 @@ export function Stars({ rating, className }: { rating: number; className?: strin
 
 function Card({ review, sample }: { review: Review; sample: boolean }) {
   return (
-    <div className="relative flex h-full w-[82vw] max-w-80 flex-col bg-white p-6 text-black sm:w-80">
+    <div className="relative flex h-full w-[calc(100vw-8.5rem)] max-w-80 flex-col bg-white p-5 text-black sm:w-80 sm:p-6">
       <Quote aria-hidden="true" strokeWidth={0} className="absolute top-5 right-5 size-9 fill-black" />
       <Stars rating={review.rating} />
       {sample && <span className="mt-3 self-start rounded-full border border-dashed border-black/40 px-2 py-0.5 text-[10px] font-bold uppercase">Sample</span>}
@@ -94,7 +94,7 @@ export function ReviewSlider({ items, sample }: { items: Review[]; sample: boole
 
   return (
     <div
-      className="relative px-12"
+      className="relative px-10 sm:px-12"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

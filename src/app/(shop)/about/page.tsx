@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WhatsAppIcon } from "@/components/icons";
 import { GarmentGallery } from "@/components/shop/garment-gallery";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getSettings } from "@/server/settings";
@@ -25,15 +26,18 @@ export default async function AboutPage() {
         {settings.factoryAddress && <li>Factory: {settings.factoryAddress}</li>}
         {settings.phone && <li>Phone: {settings.phone}</li>}
         {settings.email && <li>Email: {settings.email}</li>}
-        {chat && (
-          <li>
-            <a href={chat} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-              Message us on WhatsApp
-            </a>
-          </li>
-        )}
         {!settings.address && !settings.factoryAddress && !settings.phone && !settings.email && !chat && <li>Contact details coming soon.</li>}
       </ul>
+      {chat && (
+        <a
+          href={chat}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex items-center gap-2 bg-[#25d366] px-6 py-3 text-sm font-bold text-black uppercase"
+        >
+          <WhatsAppIcon className="size-5" /> Message us on WhatsApp
+        </a>
+      )}
     </div>
   );
 }

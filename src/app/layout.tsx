@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
     title: { default: `${shopName} | Jerseys in Sri Lanka`, template: `%s | ${shopName}` },
+    openGraph: { siteName: shopName, type: "website", locale: "en_LK" },
     description: `Shop club and national team jerseys from ${shopName}. Enquire and order on WhatsApp, with delivery across Sri Lanka.`,
   };
 }

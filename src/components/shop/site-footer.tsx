@@ -83,7 +83,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
       )}
 
       <div id="footer-bottom" className="wrap">
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/20 py-4 text-center text-xs text-white/60 sm:flex-row">
+        <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-white/20 py-4 text-center text-xs text-white/60 sm:flex-row">
           <p>
             Copyright © {new Date().getFullYear()} <strong className="text-sm font-bold text-white">{settings.shopName}</strong>. All Rights Reserved.
           </p>
