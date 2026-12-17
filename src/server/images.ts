@@ -1,12 +1,10 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { orderItems } from "@/db/schema";
 import { AppError } from "./errors";
+import { mediaUrl, saveMedia } from "./media";
 
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
@@ -54,14 +52,10 @@ export async function uploadImage(file: File): Promise<{ url: string; publicId: 
     return { url: result.secure_url, publicId: result.public_id };
   }
 
-  if (process.env.NODE_ENV === "production") {
-    throw new AppError(503, "Image storage is not set up. Add the Cloudinary environment variables.");
-  }
-  const name = `${randomUUID()}.${type}`;
-  const folder = path.join(process.cwd(), "public", "uploads");
-  await mkdir(folder, { recursive: true });
-  await writeFile(path.join(folder, name), bytes);
-  return { url: `/uploads/${name}`, publicId: null };
+  // No Cloudinary: keep the picture in the database (Turso), served from /media/<id>.
+  const mime = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" }[type];
+  const id = await saveMedia(file.name || `upload.${type}`, mime, bytes);
+  return { url: mediaUrl(id), publicId: null };
 }
 
 /** Best effort: removes images no longer used by a product or shown on a past order. */
