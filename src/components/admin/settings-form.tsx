@@ -1,0 +1,107 @@
+"use client";
+
+import { useState } from "react";
+import { DISTRICTS } from "@/lib/constants";
+import { defaultMenu } from "@/lib/menu";
+import type { Settings } from "@/lib/settings";
+import { api, useAction } from "./client";
+import { GarmentImages } from "./garment-images";
+import { ImageField } from "./image-upload";
+import { MenuEditor } from "./menu-editor";
+import { field, Panel, primaryButton } from "./ui";
+
+type TextKey = {
+  [K in keyof Settings]: Settings[K] extends string ? K : never;
+}[keyof Settings];
+type NumberKey = "deliveryFee" | "localDeliveryFee" | "freeDeliveryThreshold";
+
+export function SettingsForm({ initial, categories }: { initial: Settings; categories: { name: string; slug: string }[] }) {
+  const { busy, run } = useAction();
+  const [values, setValues] = useState(initial);
+  const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setValues((v) => ({ ...v, [key]: value }));
+
+  const text = (key: TextKey, label: string, placeholder = "", rows?: number) => (
+    <label className="block text-sm font-semibold">
+      {label}
+      {rows ? (
+        <textarea rows={rows} value={values[key]} placeholder={placeholder} onChange={(e) => set(key, e.target.value as never)} className={field} />
+      ) : (
+        <input value={values[key]} placeholder={placeholder} onChange={(e) => set(key, e.target.value as never)} className={field} />
+      )}
+    </label>
+  );
+
+  const money = (key: NumberKey, label: string) => (
+    <label className="block text-sm font-semibold">
+      {label}
+      <input type="number" min={0} step={1} value={values[key]} onChange={(e) => set(key, Number(e.target.value))} className={field} />
+    </label>
+  );
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        // An untouched standard menu is saved as empty, so new categories keep appearing in it.
+        const standard = JSON.stringify(values.menu) === JSON.stringify(defaultMenu(categories, initial.leagues));
+        // Bulk pricing and the logos have their own pages; leaving them out keeps this form from overwriting newer ones.
+        const rest = { ...values, bulkPricing: undefined, leagues: undefined, companies: undefined };
+        run(() => api("/api/admin/settings", "PATCH", standard ? { ...rest, menu: [] } : rest), "Settings saved");
+      }}
+    >
+      <Panel title="WhatsApp and contact">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {text("whatsappNumber", "WhatsApp number", "077 123 4567")}
+          {text("phone", "Phone number")}
+          {text("email", "Email")}
+          {text("address", "Office address")}
+          {text("factoryAddress", "Factory address")}
+          {text("instagramUrl", "Instagram link", "https://instagram.com/yourshop")}
+          {text("facebookUrl", "Facebook link", "https://facebook.com/yourshop")}
+          {text("tiktokUrl", "TikTok link", "https://tiktok.com/@yourshop")}
+        </div>
+      </Panel>
+
+      <Panel title="Shop front">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {text("shopName", "Shop name")}
+          {text("announcement", "Top announcement line")}
+          {text("currency", "Currency label (prices are not converted)", "LKR")}
+          {text("heroTitle", "Large homepage heading")}
+          <div className="sm:col-span-2">{text("aboutText", "About the shop", "", 4)}</div>
+          <ImageField label="Logo" hint="Required size: 512 × 512 px (square), PNG with a transparent background." value={values.logoUrl} onChange={(url) => set("logoUrl", url)} />
+        </div>
+      </Panel>
+
+      <GarmentImages
+        images={values.garmentImages}
+        onChange={(index, url) => setValues((v) => ({ ...v, garmentImages: v.garmentImages.map((old, i) => (i === index ? url : old)) }))}
+      />
+
+      <MenuEditor menu={values.menu} categories={categories} leagues={initial.leagues} onChange={(menu) => set("menu", menu)} onReset={() => set("menu", defaultMenu(categories, initial.leagues))} />
+
+      <Panel title="Delivery and payment">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {money("deliveryFee", "Standard delivery fee (LKR)")}
+          {money("freeDeliveryThreshold", "Free delivery from (LKR, 0 = never)")}
+          <label className="block text-sm font-semibold">
+            Your local district
+            <select value={values.localDistrict} onChange={(e) => set("localDistrict", e.target.value as Settings["localDistrict"])} className={field}>
+              <option value="">None</option>
+              {DISTRICTS.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+          </label>
+          {money("localDeliveryFee", "Local delivery fee (LKR)")}
+          <div className="sm:col-span-2">
+            {text("bankDetails", "Bank account details shown for bank transfers", "Bank, branch, account name, account number", 4)}
+          </div>
+        </div>
+      </Panel>
+
+      <button type="submit" disabled={busy} className={primaryButton}>Save settings</button>
+    </form>
+  );
+}
