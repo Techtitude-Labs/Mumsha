@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-saira), Arial, sans-serif;
+  --font-condensed: var(--font-fjalla), 'Arial Narrow', sans-serif;
+  --font-shop: var(--font-archivo), Arial, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --font-heading: var(--font-saira), Arial, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #111111;
+  --muted: #f4f4f4;
+  --muted-foreground: #5f5f5f;
+  --accent: #f1f1f1;
+  --accent-foreground: #111111;
+  --destructive: #c4162a;
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --ring: #0a0a0a;
+  --radius: 0.25rem;
+  --brand: #0a0a0a;
+  --brand-dark: #1f1f1f;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Square corners everywhere: this wins over every rounded-* class. Delete to bring the rounding back. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* Side padding shared by every full-width section, matching the reference. */
+@utility wrap {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.36vw, 2.25rem);
+}
+
+@utility section-title {
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.1;
+  font-size: clamp(1.6rem, 3.3vw, 3rem);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Opening animation (components/shop/preloader.tsx): the logo fades in above a thin filling line. */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  /* Pure black, the same as the logo file, so its edges don't show. */
+  background: #000;
+  animation: preloader-leave 0.4s ease 1.4s forwards;
+}
+.preloader-logo {
+  width: min(11rem, 45vw);
+  aspect-ratio: 1;
+  animation: preloader-appear 0.8s ease both;
+}
+.preloader-line {
+  width: 7rem;
+  height: 1px;
+  background: linear-gradient(#fff, #fff) left / 0 100% no-repeat rgb(255 255 255 / 0.15);
+  animation: preloader-line 1.2s ease-in-out 0.1s forwards;
+}
+@keyframes preloader-appear {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes preloader-line {
+  to { background-size: 100% 100%; }
+}
+@keyframes preloader-leave {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+}
+
+/* The floating WhatsApp button: spreading rings and a short wiggle now and then. */
+.whatsapp-ring {
+  position: absolute;
+  inset: 0;
+  background: #25d366;
+  opacity: 0;
+}
+
+@keyframes whatsapp-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes whatsapp-wiggle {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  74% { transform: rotate(-14deg) scale(1.1); }
+  78% { transform: rotate(12deg) scale(1.1); }
+  82% { transform: rotate(-9deg) scale(1.08); }
+  86% { transform: rotate(6deg) scale(1.04); }
+  90% { transform: rotate(-3deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .whatsapp-ring { animation: whatsapp-ring 2.4s ease-out infinite; }
+  .whatsapp-button { animation: whatsapp-wiggle 3.6s ease-in-out infinite; }
+}
