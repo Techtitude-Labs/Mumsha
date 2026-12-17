@@ -3,7 +3,8 @@
 import {
   Bell,
   Coins,
-    ExternalLink,
+  Database,
+  ExternalLink,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -38,6 +39,7 @@ const LINKS = [
   { href: "/admin/bulk-requests", label: "Bulk Order Requests", Icon: PackagePlus, count: "newRequests" },
   { href: "/admin/bulk-pricing", label: "Bulk Pricing", Icon: Coins },
   { href: "/admin/orders", label: "Orders", Icon: ShoppingCart },
+  { href: "/admin/storage", label: "Storage", Icon: Database },
   { href: "/admin/settings", label: "Website Settings", Icon: Settings },
   { href: "/admin/profile", label: "Admin Profile", Icon: UserRound },
 ] as const;
