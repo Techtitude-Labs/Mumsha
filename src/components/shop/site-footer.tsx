@@ -9,7 +9,6 @@ const LINKS = [
   { href: "/shop?category=custom-jerseys", label: "Custom Jerseys" },
   { href: "/shop?category=custom-polo-t-shirts", label: "Polo T-Shirts" },
   { href: "/shop?category=jersey-sets", label: "Jersey Sets" },
-  { href: "/shop?season=current", label: "25/26 Season" },
   { href: "/shipping", label: "Shipping Information" },
   { href: "/privacy", label: "Privacy & Policies" },
 ];

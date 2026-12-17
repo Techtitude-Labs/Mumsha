@@ -96,9 +96,9 @@ export default async function HomePage() {
           {categories.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-3">
               {categories.map((category) => (
-                <li key={category.id} className="flex grow basis-56">
+                <li key={category.id} className="flex grow basis-72">
                   <Link href={`/shop?category=${category.slug}`} className="group flex flex-1 items-center justify-between gap-3 border border-black px-5 py-4 transition-colors hover:bg-black hover:text-white">
-                    <span className="text-sm font-bold uppercase">{category.name}</span>
+                    <span className="text-sm font-bold whitespace-nowrap uppercase">{category.name}</span>
                     <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </li>

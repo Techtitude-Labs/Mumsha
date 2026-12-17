@@ -51,19 +51,19 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
           <Empty>No products found.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] text-left text-sm">
-              <thead>
+            <table className="block w-full text-left text-sm md:table md:min-w-[52rem]">
+              <thead className="hidden md:table-header-group">
                 <tr className="text-xs uppercase">
                   {["Product", "Category", "Price", "Shop", "Actions"].map((h) => (
                     <th key={h} className="px-2 py-2">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="block md:table-row-group">
                 {result.items.map((product) => {
                   return (
-                    <tr key={product.id} className="border-t">
-                      <td className="px-2 py-2">
+                    <tr key={product.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t py-3 text-xs md:table-row md:text-sm md:py-0">
+                      <td className="w-full px-2 py-1 md:table-cell md:w-auto md:py-2">
                         <Link href={`/admin/products/${product.id}`} className="flex items-center gap-3">
                           {product.images[0] ? (
                             // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail
@@ -77,13 +77,13 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
                           </span>
                         </Link>
                       </td>
-                      <td className="px-2 py-2">{product.category.name}</td>
-                      <td className="px-2 py-2 whitespace-nowrap">
+                      <td className="px-2 py-1 text-muted-foreground md:table-cell md:py-2 md:text-inherit">{product.category.name}</td>
+                      <td className="px-2 py-1 font-semibold whitespace-nowrap md:table-cell md:py-2">
                         {lkr(product.discountPrice ?? product.price)}
                         {product.discountPrice && <s className="block text-xs text-muted-foreground">{lkr(product.price)}</s>}
                       </td>
-                      <td className="px-2 py-2">{product.isActive ? "Visible" : "Hidden"}</td>
-                      <td className="px-2 py-2"><ProductActions id={product.id} name={product.name} isActive={product.isActive} /></td>
+                      <td className="px-2 py-1 text-muted-foreground md:table-cell md:py-2 md:text-inherit">{product.isActive ? "Visible" : "Hidden"}</td>
+                      <td className="w-full px-2 py-1 md:table-cell md:w-auto md:py-2"><ProductActions id={product.id} name={product.name} isActive={product.isActive} /></td>
                     </tr>
                   );
                 })}
