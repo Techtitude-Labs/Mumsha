@@ -40,14 +40,16 @@ export async function storageStats() {
     .from(media);
   const pageCount = await db.get<{ n: number }>(sql`select page_count as n from pragma_page_count`);
   const pageSize = await db.get<{ n: number }>(sql`select page_size as n from pragma_page_size`);
+  // Deleted rows leave empty pages behind; they hold no data, so don't count them as used.
+  const freePages = await db.get<{ n: number }>(sql`select freelist_count as n from pragma_freelist_count`);
   return {
     pictureCount: Number(pictures.count),
     pictureBytes: Number(pictures.bytes),
-    databaseBytes: Number(pageCount?.n ?? 0) * Number(pageSize?.n ?? 0),
+    databaseBytes: Math.max(0, Number(pageCount?.n ?? 0) - Number(freePages?.n ?? 0)) * Number(pageSize?.n ?? 0),
   };
 }
 
-/** Ids of stored pictures that a product, banner, category, setting or order still points to. */
+/** Ids of stored pictures that a product, banner, category, setting or bulk request still points to. */
 export async function usedMediaIds(): Promise<Set<number>> {
   const result = await db.all<{ v: string | null }>(sql`
     select url as v from product_images
@@ -58,7 +60,6 @@ export async function usedMediaIds(): Promise<Set<number>> {
     union all select desktop_image from banners
     union all select mobile_image from banners
     union all select value from site_settings
-    union all select image_url from order_items
     union all select product_image from bulk_requests`);
   const used = new Set<number>();
   for (const { v } of result) {
@@ -72,7 +73,8 @@ export function databaseLocation() {
   const url = process.env.TURSO_DATABASE_URL ?? "";
   if (url.startsWith("file:")) return { remote: false, label: "Local file (not Turso yet)" };
   try {
-    return { remote: true, label: `Turso · ${new URL(url.replace(/^libsql:/, "https:")).host}` };
+    new URL(url.replace(/^libsql:/, "https:"));
+    return { remote: true, label: "Turso" };
   } catch {
     return { remote: false, label: "Not configured" };
   }

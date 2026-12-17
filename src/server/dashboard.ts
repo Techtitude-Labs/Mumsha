@@ -5,7 +5,6 @@ import { bulkRequests, categories, products, reviews } from "@/db/schema";
 import { listActivity } from "./activity";
 import { countBanners } from "./banners";
 import { listBulkRequests } from "./bulk-requests";
-import { listOrders } from "./orders";
 import { listProductPageForAdmin } from "./products";
 import { listReviewsForAdmin } from "./reviews";
 
@@ -47,7 +46,6 @@ export async function getDashboard() {
     recentProducts,
     performance,
     activity,
-    orders,
   ] = await Promise.all([
     db.select(total).from(products).where(isNull(products.archivedAt)),
     db.select(total).from(products).where(and(isNull(products.archivedAt), eq(products.isActive, true))),
@@ -63,7 +61,6 @@ export async function getDashboard() {
     listProductPageForAdmin({}),
     productPerformance(),
     listActivity(8),
-    listOrders({}),
   ]);
 
   return {
@@ -80,6 +77,5 @@ export async function getDashboard() {
     recentProducts: recentProducts.items.slice(0, 5),
     performance,
     activity,
-    recentOrders: orders.items.slice(0, 5),
   };
 }

@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { BulkBadge, Empty, Rating, ReviewBadge } from "@/components/admin/list";
-import { OrderTable } from "@/components/admin/order-table";
+import { StorageCard } from "@/components/admin/storage-card";
 import { PageTitle, Panel, outlineButton, primaryButton, smallButton } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/format";
 import { requireAdminPage } from "@/server/auth";
@@ -36,6 +36,10 @@ export default async function DashboardPage() {
           <Link href="/admin/bulk-requests?status=new" className={outlineButton}>New requests</Link>
         </div>
       </PageTitle>
+
+      <div className="mb-4">
+        <StorageCard />
+      </div>
 
       <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map((stat) => (
@@ -147,12 +151,6 @@ export default async function DashboardPage() {
           )}
         </Panel>
       </div>
-
-      {data.recentOrders.length > 0 && (
-        <Panel title="Recent orders" className="mt-4">
-          <OrderTable orders={data.recentOrders} />
-        </Panel>
-      )}
     </>
   );
 }

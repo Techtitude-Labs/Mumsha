@@ -1,8 +1,5 @@
 import "server-only";
 import { v2 as cloudinary } from "cloudinary";
-import { sql } from "drizzle-orm";
-import { db } from "@/db";
-import { orderItems } from "@/db/schema";
 import { AppError } from "./errors";
 import { mediaUrl, saveMedia } from "./media";
 
@@ -58,17 +55,12 @@ export async function uploadImage(file: File): Promise<{ url: string; publicId: 
   return { url: mediaUrl(id), publicId: null };
 }
 
-/** Best effort: removes images no longer used by a product or shown on a past order. */
+/** Best effort: removes images no longer used by a product. */
 export async function destroyImages(publicIds: string[]): Promise<void> {
   if (publicIds.length === 0 || !configure()) return;
   try {
     for (const publicId of publicIds) {
-      const [onOrder] = await db
-        .select({ id: orderItems.id })
-        .from(orderItems)
-        .where(sql`instr(${orderItems.imageUrl}, ${publicId}) > 0`)
-        .limit(1);
-      if (!onOrder) await cloudinary.uploader.destroy(publicId);
+      await cloudinary.uploader.destroy(publicId);
     }
   } catch (error) {
     console.error("Could not remove old images", error);
