@@ -1,22 +1,6 @@
 "use client";
 
-import {
-  Bell,
-  Coins,
-  Database,
-  ExternalLink,
-  Image as ImageIcon,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquare,
-  Package,
-  PackagePlus,
-  Settings,
-  Tags,
-  Trophy,
-  UserRound,
-} from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -28,18 +12,30 @@ import { api } from "./client";
 
 type Counts = { newRequests: number; pendingReviews: number };
 
+/** Menu icons are PNG shapes in /public/admin-icons, drawn as a mask so they take the text colour. */
+function NavIcon({ name, size = 18 }: { name: string; size?: number }) {
+  const url = `url(/admin-icons/${name}.png)`;
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block shrink-0 bg-current"
+      style={{ width: size, height: size, maskImage: url, WebkitMaskImage: url, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat", maskPosition: "center", WebkitMaskPosition: "center" }}
+    />
+  );
+}
+
 const LINKS = [
-  { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
-  { href: "/admin/products", label: "Products", Icon: Package },
-  { href: "/admin/categories", label: "Categories", Icon: Tags },
-  { href: "/admin/reviews", label: "Customer Reviews", Icon: MessageSquare, count: "pendingReviews" },
-  { href: "/admin/banners", label: "Banners & Promotions", Icon: ImageIcon },
-  { href: "/admin/logos", label: "Leagues & Companies", Icon: Trophy },
-  { href: "/admin/bulk-requests", label: "Bulk Order Requests", Icon: PackagePlus, count: "newRequests" },
-  { href: "/admin/bulk-pricing", label: "Bulk Pricing", Icon: Coins },
-  { href: "/admin/storage", label: "Storage", Icon: Database },
-  { href: "/admin/settings", label: "Website Settings", Icon: Settings },
-  { href: "/admin/profile", label: "Admin Profile", Icon: UserRound },
+  { href: "/admin", label: "Dashboard", icon: "dashboard" },
+  { href: "/admin/products", label: "Products", icon: "products" },
+  { href: "/admin/categories", label: "Categories", icon: "categories" },
+  { href: "/admin/reviews", label: "Customer Reviews", icon: "reviews", count: "pendingReviews" },
+  { href: "/admin/banners", label: "Banners & Promotions", icon: "banners" },
+  { href: "/admin/logos", label: "Leagues & Companies", icon: "logos" },
+  { href: "/admin/bulk-requests", label: "Bulk Order Requests", icon: "bulk-requests", count: "newRequests" },
+  { href: "/admin/bulk-pricing", label: "Bulk Pricing", icon: "bulk-pricing" },
+  { href: "/admin/storage", label: "Storage", icon: "storage" },
+  { href: "/admin/settings", label: "Website Settings", icon: "settings" },
+  { href: "/admin/profile", label: "Admin Profile", icon: "profile" },
 ] as const;
 
 const item = "flex w-full items-center gap-2.5 px-3 py-2.5 text-sm font-medium";
@@ -94,21 +90,21 @@ function Links({ shopName, logoUrl, counts, onNavigate, signOut }: { shopName: s
       </Link>
       <nav aria-label="Admin" className="flex flex-1 flex-col overflow-y-auto p-2" onClick={onNavigate}>
         {LINKS.map((link) => {
-          const { href, label, Icon } = link;
+          const { href, label, icon } = link;
           const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
           const count = "count" in link ? counts[link.count] : 0;
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn(item, active ? "bg-white text-black" : "hover:bg-white/10")}>
-              <Icon className="size-4 shrink-0" /> {label}
+              <NavIcon name={icon} /> {label}
               {count > 0 && <span className="ml-auto min-w-5 bg-brand px-1.5 text-center text-xs font-bold text-white">{count}</span>}
             </Link>
           );
         })}
         <Link href="/" className={cn(item, "mt-auto hover:bg-white/10")}>
-          <ExternalLink className="size-4" /> View shop
+          <NavIcon name="view-shop" /> View shop
         </Link>
         <button type="button" onClick={signOut} className={cn(item, "hover:bg-white/10")}>
-          <LogOut className="size-4" /> Logout
+          <NavIcon name="logout" /> Logout
         </button>
       </nav>
     </>
@@ -162,7 +158,7 @@ export function AdminShell({
             aria-label={`${counts.newRequests} new bulk requests, ${counts.pendingReviews} reviews to approve`}
             className="relative ml-auto p-2"
           >
-            <Bell className="size-5" />
+            <NavIcon name="notifications" size={20} />
             {waiting > 0 && <span className="absolute top-0 right-0 min-w-4 bg-brand px-1 text-center text-[10px] font-bold text-white">{waiting}</span>}
           </Link>
           <Link href="/admin/profile" className="flex items-center gap-2 border-l pl-3 text-sm">
