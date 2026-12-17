@@ -3,21 +3,29 @@
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/icons";
-import { PRICE_NOTE, tierFor, tierPrice, type BulkTier } from "@/lib/bulk-pricing";
+import { PRICE_NOTE, tierFor, tierPrice, type BulkTier, type FabricPricing } from "@/lib/bulk-pricing";
+import { lkrShort } from "@/lib/format";
 import type { ProductView } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { honeypotProps, input, sendForm, submitButton } from "./forms";
 
 const label = "block text-sm font-semibold";
 
 export function BulkRequestForm({
   product,
-  tiers,
+  tiers: shopTiers,
+  fabrics,
   color,
+  fabric: initialFabric,
   whatsappHref,
 }: {
   product: ProductView;
+  /** Shop-wide price ranges, used when the product has no fabrics. */
   tiers: BulkTier[];
+  /** The fabrics this product comes in, each with its own price ranges. */
+  fabrics: FabricPricing[];
   color?: string;
+  fabric?: string;
   /** A prefilled WhatsApp message offered after sending, or null without a shop number. */
   whatsappHref: string | null;
 }) {
@@ -26,13 +34,23 @@ export function BulkRequestForm({
   const [sent, setSent] = useState(false);
   const [sizes, setSizes] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState("");
+  const [fabricName, setFabricName] = useState(fabrics.some((f) => f.name === initialFabric) ? (initialFabric ?? "") : "");
+  const fabric = fabrics.find((f) => f.name === fabricName);
+  // Each fabric has its own prices; products without fabrics use the shop-wide ones.
+  const tiers = fabrics.length ? (fabric?.tiers ?? []) : shopTiers;
 
   const sizeTotal = Object.values(sizes).reduce((sum, v) => sum + (Number(v) || 0), 0);
 
-  const tier = tierFor(tiers, Number(quantity || sizeTotal));
+  const pieces = Number(quantity || sizeTotal);
+  const tier = tierFor(tiers, pieces);
+  const smallest = tiers[0]?.minQty ?? 0;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (fabrics.length && !fabric) {
+      setError("Please choose a fabric");
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const value = (name: string) => String(data.get(name) ?? "");
     setBusy(true);
@@ -44,7 +62,8 @@ export function BulkRequestForm({
         organisation: value("organisation"),
         email: value("email").trim(),
         phone: value("phone"),
-        quantity: Number(quantity || sizeTotal),
+        quantity: pieces,
+        fabric: fabric?.name ?? "",
         sizes: product.sizes.flatMap((s) => (Number(sizes[s.size]) > 0 ? [{ size: s.size, quantity: Number(sizes[s.size]) }] : [])),
         colors: value("colors"),
         customisation: value("customisation"),
@@ -94,6 +113,25 @@ export function BulkRequestForm({
         </label>
       </div>
 
+      {fabrics.length > 0 && (
+        <fieldset>
+          <legend className="text-sm font-semibold">Fabric</legend>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {fabrics.map((option) => (
+              <button
+                key={option.name}
+                type="button"
+                aria-pressed={fabricName === option.name}
+                onClick={() => setFabricName(option.name)}
+                className={cn("min-h-10 border px-4 text-sm font-semibold", fabricName === option.name ? "border-black bg-black text-white" : "border-input bg-white hover:border-black")}
+              >
+                {option.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       {product.sizes.length > 0 && (
         <fieldset>
           <legend className="text-sm font-semibold">How many of each size (optional)</legend>
@@ -118,15 +156,28 @@ export function BulkRequestForm({
           <input name="colors" maxLength={200} defaultValue={color ?? ""} placeholder={product.colors.join(", ")} className={input} />
         </label>
       </div>
-      {tiers.length > 0 && (
-        <p aria-live="polite" className="border bg-muted/50 px-3 py-2 text-sm">
-          {tier ? (
-            <>Price guide for this quantity: <span className="font-bold">{tierPrice(tier)}</span></>
-          ) : (
+      {(tiers.length > 0 || fabrics.length > 0) && (
+        <div aria-live="polite" className="border bg-muted/50 px-3 py-2 text-sm">
+          {fabrics.length > 0 && !fabric ? (
+            "Choose a fabric to see the price guide."
+          ) : !pieces ? (
             "Enter a quantity to see the price guide."
+          ) : tier ? (
+            <>
+              Price guide for {pieces} pieces{fabric && ` in ${fabric.name}`}: <span className="font-bold">{tierPrice(tier)}</span> per piece
+              {tier.priceFrom > 0 && (
+                <span className="block text-xs text-muted-foreground">
+                  Roughly {tier.priceTo > tier.priceFrom ? lkrShort(tier.priceFrom * pieces, tier.priceTo * pieces) : lkrShort(tier.priceFrom * pieces)} in total
+                </span>
+              )}
+            </>
+          ) : pieces < smallest ? (
+            `Bulk prices start from ${smallest} pieces.`
+          ) : (
+            "We will quote this quantity after your request."
           )}
           <span className="block text-xs text-muted-foreground">{PRICE_NOTE}</span>
-        </p>
+        </div>
       )}
       <label className={label}>
         Customisation (names, numbers, logo)

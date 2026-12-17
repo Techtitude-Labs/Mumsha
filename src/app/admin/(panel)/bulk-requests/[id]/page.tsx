@@ -17,8 +17,9 @@ export default async function BulkRequestPage({ params }: PageProps<"/admin/bulk
   const id = Number((await params).id);
   const request = Number.isInteger(id) ? await getBulkRequest(id) : null;
   if (!request) notFound();
-  const { shopName, bulkPricing } = await getSettings();
-  const tier = tierFor(bulkPricing, request.quantity);
+  const { shopName, bulkPricing, fabrics } = await getSettings();
+  // A request for a fabric is guided by that fabric's own prices.
+  const tier = tierFor(request.fabric ? (fabrics.find((f) => f.name === request.fabric)?.tiers ?? []) : bulkPricing, request.quantity);
 
   const greeting = `Hello ${request.customerName}, this is ${shopName}. Thank you for your bulk order request for ${request.quantity} x ${request.productName}.`;
   const chat = whatsappLink(request.phone, greeting);
@@ -34,6 +35,7 @@ export default async function BulkRequestPage({ params }: PageProps<"/admin/bulk
   const order: [string, string][] = [
     ["Product", request.productName],
     ["Category", request.categoryName],
+    ...(request.fabric ? ([["Fabric", request.fabric]] as [string, string][]) : []),
     ["Quantity", String(request.quantity)],
     ...(tier ? ([["Current price guide", `${tierPrice(tier)} per piece (${tierQuantity(tier)})`]] as [string, string][]) : []),
     ["Sizes", request.sizes.map((s) => `${s.size} × ${s.quantity}`).join(", ")],

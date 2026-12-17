@@ -67,8 +67,10 @@ export type EnquiryProduct = {
   image?: string;
   size?: string;
   color?: string;
+  fabric?: string;
   sizes: string[];
   colors: string[];
+  fabrics?: string[];
 };
 
 function productLines(product: EnquiryProduct): string[] {
@@ -76,10 +78,12 @@ function productLines(product: EnquiryProduct): string[] {
     chosen ?? (options.length ? `not chosen yet (available: ${options.join(", ")})` : "");
   const size = picked(product.size, product.sizes);
   const color = picked(product.color, product.colors);
+  const fabric = picked(product.fabric, product.fabrics ?? []);
   return [
     `Product: ${product.name}`,
     size && `Size: ${size}`,
     color && `Colour: ${color}`,
+    fabric && `Fabric: ${fabric}`,
     product.image && `Image: ${product.image}`,
     `Link: ${product.url}`,
   ].filter((line): line is string => Boolean(line));

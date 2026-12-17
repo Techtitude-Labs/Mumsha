@@ -44,27 +44,27 @@ export default async function BulkRequestsPage({ searchParams }: PageProps<"/adm
           <Empty>No requests found.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[48rem] text-left text-sm">
-              <thead>
+            <table className="block w-full text-left text-sm md:table md:min-w-[48rem]">
+              <thead className="hidden md:table-header-group">
                 <tr className="text-xs uppercase">
                   {["Customer", "Product", "Quantity", "Status", "Submitted", ""].map((h, i) => (
                     <th key={i} className="px-2 py-2">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="block md:table-row-group">
                 {result.items.map((request) => (
-                  <tr key={request.id} className="border-t align-top">
-                    <td className="px-2 py-2.5">
+                  <tr key={request.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t py-3 align-top md:table-row md:py-0">
+                    <td className="w-full px-2 py-1 md:table-cell md:w-auto md:py-2.5">
                       <span className="font-semibold">{request.customerName}</span>
                       <span className="block text-xs text-muted-foreground">{request.organisation || request.email}</span>
                       <span className="block text-xs text-muted-foreground">{request.phone}</span>
                     </td>
-                    <td className="px-2 py-2.5">{request.productName}</td>
-                    <td className="px-2 py-2.5">{request.quantity}</td>
-                    <td className="px-2 py-2.5"><BulkBadge status={request.status} /></td>
-                    <td className="px-2 py-2.5 text-xs whitespace-nowrap">{formatDateTime(request.createdAt)}</td>
-                    <td className="px-2 py-2.5">
+                    <td className="px-2 py-1 md:table-cell md:py-2.5">{request.productName}</td>
+                    <td className="px-2 py-1 md:table-cell md:py-2.5"><span className="md:hidden">Qty</span> {request.quantity}</td>
+                    <td className="px-2 py-1 md:table-cell md:py-2.5"><BulkBadge status={request.status} /></td>
+                    <td className="px-2 py-1 text-xs whitespace-nowrap md:table-cell md:py-2.5">{formatDateTime(request.createdAt)}</td>
+                    <td className="ml-auto px-2 py-1 md:table-cell md:py-2.5">
                       <Link href={`/admin/bulk-requests/${request.id}`} className={smallButton}>View</Link>
                     </td>
                   </tr>

@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { WhatsAppIcon } from "@/components/icons";
-import type { BulkTier } from "@/lib/bulk-pricing";
+import type { BulkTier, FabricPricing } from "@/lib/bulk-pricing";
 import type { ProductView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { bulkOrderMessage, productInquiryMessage, whatsappLink } from "@/lib/whatsapp";
@@ -12,23 +12,30 @@ import { Modal } from "./modal";
 
 const ShopNumber = createContext("");
 const BulkTiers = createContext<BulkTier[]>([]);
+const Fabrics = createContext<FabricPricing[]>([]);
 
 /** Makes the WhatsApp number and bulk price ranges from the dashboard available across the shop. */
-export function WhatsAppNumberProvider({ number, tiers, children }: { number: string; tiers: BulkTier[]; children: React.ReactNode }) {
+export function WhatsAppNumberProvider({ number, tiers, fabrics, children }: { number: string; tiers: BulkTier[]; fabrics: FabricPricing[]; children: React.ReactNode }) {
   return (
     <ShopNumber value={number}>
-      <BulkTiers value={tiers}>{children}</BulkTiers>
+      <BulkTiers value={tiers}><Fabrics value={fabrics}>{children}</Fabrics></BulkTiers>
     </ShopNumber>
   );
 }
 
 export const useBulkTiers = () => useContext(BulkTiers);
+/** The fabrics a product offers, each with its own bulk prices. */
+export const useProductFabrics = (product: ProductView) => {
+  const all = useContext(Fabrics);
+  return product.fabrics.flatMap((name) => all.find((f) => f.name === name) ?? []);
+};
 
 const subscribe = () => () => {};
 
-export function EnquiryButtons({ product, size, color, large }: { product: ProductView; size?: string; color?: string; large?: boolean }) {
+export function EnquiryButtons({ product, size, color, fabric, large }: { product: ProductView; size?: string; color?: string; fabric?: string; large?: boolean }) {
   const number = useContext(ShopNumber);
-  const tiers = useBulkTiers();
+  const fabrics = useProductFabrics(product);
+  const shopTiers = useBulkTiers();
   const [bulkOpen, setBulkOpen] = useState(false);
   // Links in the message must be full addresses, so they use the site the customer is on.
   const origin = useSyncExternalStore(subscribe, () => process.env.NEXT_PUBLIC_SITE_URL || window.location.origin, () => "");
@@ -40,8 +47,10 @@ export function EnquiryButtons({ product, size, color, large }: { product: Produ
     image: image ? absolute(image) : undefined,
     size: size || undefined,
     color: color || (product.colors.length === 1 ? product.colors[0] : undefined),
+    fabric: fabric || undefined,
     sizes: product.sizes.map((s) => s.size),
     colors: product.colors,
+    fabrics: product.fabrics,
   };
   const base = cn("flex w-full items-center justify-center gap-1.5 rounded-full text-center font-bold", large ? "h-12 text-sm" : "min-h-9 px-2 py-1.5 text-[11px] leading-tight");
   const enquiry = whatsappLink(number, productInquiryMessage(details));
@@ -68,7 +77,7 @@ export function EnquiryButtons({ product, size, color, large }: { product: Produ
         Request Bulk Order
       </button>
       <Modal open={bulkOpen} onOpenChange={setBulkOpen} title="Request a bulk order" description={product.name}>
-        <BulkRequestForm product={product} tiers={tiers} color={color} whatsappHref={whatsappLink(number, bulkOrderMessage(details))} />
+        <BulkRequestForm product={product} fabrics={fabrics} tiers={shopTiers} color={color} fabric={fabric} whatsappHref={whatsappLink(number, bulkOrderMessage(details))} />
       </Modal>
     </div>
   );

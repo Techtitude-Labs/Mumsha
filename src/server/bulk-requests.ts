@@ -24,6 +24,8 @@ export async function createBulkRequest(input: BulkRequestInput) {
     quantity: input.quantity,
     sizes: input.sizes,
     colors: input.colors,
+    // Only a fabric the product really offers is kept.
+    fabric: product.fabrics.includes(input.fabric) ? input.fabric : "",
     customisation: input.customisation,
     message: input.message,
   });
