@@ -86,7 +86,7 @@ export function LockerHero({ eyebrow, heading, products }: { eyebrow: string; he
         </div>
         {/* Under the shirts, which end 83% down the photo. Outside the photo's box, so the bottom shade doesn't cover it. */}
         {!tried && products.some(Boolean) && (
-          <p aria-hidden="true" className="pointer-events-none absolute top-[83.5%] lg:[@media(max-height:700px)]:top-[80%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold whitespace-nowrap text-black uppercase shadow-lg sm:px-4 sm:text-xs">
+          <p aria-hidden="true" className="pointer-events-none absolute top-[87%] lg:top-[81%] lg:[@media(max-height:700px)]:top-[77%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold whitespace-nowrap text-black uppercase shadow-lg sm:px-4 sm:text-xs">
             <Image src="/icons/tap-hand.png" alt="" width={18} height={18} unoptimized className="size-4 motion-safe:animate-bounce sm:size-[18px]" />
             <span className="[@media(hover:hover)]:hidden">Tap to view</span>
             <span className="hidden [@media(hover:hover)]:inline">Click to view</span>
@@ -95,12 +95,12 @@ export function LockerHero({ eyebrow, heading, products }: { eyebrow: string; he
       </div>
 
       {/* Below the photo on phones and tablets; over the lower shelves on wider screens. */}
-      <div className="relative z-20 flex flex-col items-center gap-3 px-5 py-6 text-center lg:absolute lg:inset-x-0 lg:bottom-0 lg:flex-row lg:justify-between lg:bg-gradient-to-t lg:from-black/90 lg:to-transparent lg:px-[3vw] lg:pt-10 lg:text-left">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.25em] uppercase">{eyebrow}</p>
-          <h1 className="text-[clamp(1.6rem,3.5vw,3.5rem)] leading-tight font-extrabold uppercase drop-shadow-lg">{heading}</h1>
+      <div className="relative z-20 flex items-center justify-between gap-3 px-4 py-5 text-left lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-gradient-to-t lg:from-black/90 lg:to-transparent lg:px-[3vw] lg:pt-10 lg:pb-6">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold tracking-[0.12em] uppercase sm:text-xs sm:tracking-[0.25em]">{eyebrow}</p>
+          <h1 className="text-[clamp(1.15rem,5.2vw,2rem)] leading-tight font-extrabold uppercase drop-shadow-lg lg:text-[clamp(1.6rem,3.5vw,3.5rem)]">{heading}</h1>
         </div>
-        <Link href="/shop" className="shrink-0 rounded-full bg-white px-8 py-3 text-sm font-bold text-black uppercase transition-colors hover:bg-brand hover:text-white">
+        <Link href="/shop" className="shrink-0 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-black uppercase transition-colors hover:bg-brand hover:text-white sm:px-8 sm:py-3 sm:text-sm">
           Shop Now
         </Link>
       </div>
