@@ -3,7 +3,7 @@
 import { ChevronDown, Heart, Menu, Search, Shirt, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -30,6 +30,8 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
   const savedCount = useSaved().length;
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Whether the open dropdown is being driven by the keyboard rather than the mouse.
+  const keyboardMenu = useRef(false);
 
   const linkClass = cn(
     "whitespace-nowrap underline-offset-8 decoration-2 hover:underline",
@@ -108,10 +110,21 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
                 </Link>
               ) : (
                 <DropdownMenu key={i}>
-                  <DropdownMenuTrigger className={cn(linkClass, "flex items-center gap-1 outline-offset-4")}>
+                  <DropdownMenuTrigger
+                    className={cn(linkClass, "flex items-center gap-1 outline-offset-4")}
+                    onKeyDown={() => (keyboardMenu.current = true)}
+                    onPointerDown={() => (keyboardMenu.current = false)}
+                  >
                     {item.label} <ChevronDown className="size-3.5" />
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-60 rounded-md border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-xl ring-1 ring-black/10">
+                  <DropdownMenuContent
+                    className="w-60 rounded-md border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-xl ring-1 ring-black/10"
+                    onKeyDown={() => (keyboardMenu.current = true)}
+                    // After mouse use, leave the trigger unfocused so no outline box appears on it.
+                    onCloseAutoFocus={(e) => {
+                      if (!keyboardMenu.current) e.preventDefault();
+                    }}
+                  >
                     {item.href && (
                       <DropdownMenuItem asChild className="cursor-pointer rounded px-3 py-2 text-[15px] font-bold text-neutral-900 focus:bg-brand focus:text-white">
                         <Link href={item.href}>All {item.label}</Link>
