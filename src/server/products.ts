@@ -98,6 +98,10 @@ export type ProductFilters = {
   leagues?: string[];
   genders?: Gender[];
   kits?: KitType[];
+  fabrics?: string[];
+  /** Rupees, compared with the starting price after any discount. */
+  minPrice?: number;
+  maxPrice?: number;
   q?: string;
   sort?: SortOption;
   featured?: boolean;
@@ -156,6 +160,11 @@ async function publicWhere(filters: ProductFilters): Promise<SQL | undefined> {
     );
   }
   if (filters.kits?.length) conditions.push(inArray(products.kitType, filters.kits));
+  if (filters.fabrics?.length) {
+    conditions.push(sql`exists (select 1 from json_each(${products.fabrics}) where value in ${filters.fabrics})`);
+  }
+  if (filters.minPrice) conditions.push(sql`${effectivePrice} >= ${filters.minPrice}`);
+  if (filters.maxPrice) conditions.push(sql`${effectivePrice} <= ${filters.maxPrice}`);
   if (filters.featured) conditions.push(eq(products.isFeatured, true));
   if (filters.popular) conditions.push(eq(products.isPopular, true));
   if (filters.currentSeason) conditions.push(eq(products.isCurrentSeason, true));
@@ -185,6 +194,27 @@ export async function listProducts(filters: ProductFilters = {}) {
     page,
     pageCount: Math.max(1, Math.ceil(totals.total / pageSize)),
   };
+}
+
+/** The filter choices ("param=value") that at least one product in the shop matches. */
+export async function listFilterValues(): Promise<Set<string>> {
+  const rows = await db.query.products.findMany({
+    where: await publicWhere({}),
+    columns: { league: true, gender: true, kitType: true, fabrics: true, discountPrice: true, isCurrentSeason: true },
+    with: { category: { columns: { slug: true } } },
+  });
+  const values = new Set<string>();
+  for (const row of rows) {
+    values.add(`category=${row.category.slug}`);
+    values.add(`gender=${row.gender}`);
+    if (row.league) values.add(`league=${row.league}`);
+    if (row.kitType) values.add(`kit=${row.kitType}`);
+    if (row.discountPrice !== null) values.add("sale=1");
+    for (const fabric of row.fabrics) values.add(`fabric=${fabric}`);
+  }
+  // A season box that every product matches would filter nothing out.
+  if (rows.some((r) => r.isCurrentSeason) && rows.some((r) => !r.isCurrentSeason)) values.add("season=current");
+  return values;
 }
 
 // `includeHidden` lets the homepage hero keep its jerseys after they are hidden from the shop.

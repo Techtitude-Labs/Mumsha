@@ -6,10 +6,10 @@ import { ShopCard } from "@/components/shop/shop-card";
 import { FilterDrawer, FilterSidebar } from "@/components/shop/shop-filters";
 import { SortSelect } from "@/components/shop/sort-select";
 import { GENDERS, KIT_TYPES, SORT_OPTIONS } from "@/lib/constants";
-import { defaultMenu, menuFilterGroups } from "@/lib/menu";
+import { defaultMenu, shopFilterGroups } from "@/lib/menu";
 import { cn } from "@/lib/utils";
 import { listCategories } from "@/server/categories";
-import { listProducts } from "@/server/products";
+import { listFilterValues, listProducts } from "@/server/products";
 import { getSettings } from "@/server/settings";
 
 export const metadata: Metadata = { title: "Shop Jerseys" };
@@ -23,19 +23,24 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   const leagues = all("league");
   const genders = GENDERS.filter((g) => all("gender").includes(g));
   const kits = KIT_TYPES.filter((k) => all("kit").includes(k));
+  const fabrics = all("fabric");
   const q = get("q")?.trim();
   const season = get("season") === "current";
   const sale = get("sale") === "1";
   const sort = SORT_OPTIONS.find((o) => o.value === get("sort"))?.value ?? "newest";
 
-  const [settings, categories, result] = await Promise.all([
+  const [settings, categories, offered, result] = await Promise.all([
     getSettings(),
     listCategories(),
+    listFilterValues(),
     listProducts({
       category,
       leagues,
       genders,
       kits,
+      fabrics,
+      minPrice: Number(get("min")) || undefined,
+      maxPrice: Number(get("max")) || undefined,
       q,
       sort,
       currentSeason: season,
@@ -63,7 +68,15 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   ];
   const current = categories.find((c) => c.slug === category);
   const noun = result.total === 1 ? "Product" : "Products";
-  const menuGroups = menuFilterGroups(settings.menu.length ? settings.menu : defaultMenu(categories, settings.leagues));
+  // Ticked boxes stay listed even when nothing matches them, so they can be unticked.
+  for (const [param, value] of Object.entries(raw)) {
+    for (const item of [value ?? []].flat()) offered.add(`${param}=${item}`);
+  }
+  const filterGroups = shopFilterGroups(
+    settings.menu.length ? settings.menu : defaultMenu(categories, settings.leagues),
+    settings.fabrics.map((f) => f.name),
+    offered,
+  );
 
   return (
     <div className="mx-auto w-full max-w-7xl px-3 pb-12 font-shop sm:px-6">
@@ -99,7 +112,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
       )}
 
       <div className="grid gap-x-8 pt-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <FilterSidebar menuGroups={menuGroups} />
+        <FilterSidebar groups={filterGroups} />
 
         <div>
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -107,7 +120,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
               {result.total} {noun} Available
             </h1>
             <div className="flex items-center gap-1">
-              <FilterDrawer menuGroups={menuGroups} />
+              <FilterDrawer groups={filterGroups} />
               <SortSelect value={sort} />
             </div>
           </div>

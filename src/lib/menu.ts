@@ -64,7 +64,7 @@ export function menuDestinations(categories: Category[], leagues: LeagueLink[]):
   ];
 }
 
-const FILTER_PARAMS = ["category", "league", "gender", "kit", "season", "sale", "q"];
+const FILTER_PARAMS = ["category", "league", "gender", "kit", "season", "sale", "fabric", "q"];
 
 /** One filter checkbox per sub-menu item that points to a filtered shop page. */
 export function menuFilterGroups(menu: MenuItem[]): FilterGroup[] {
@@ -77,5 +77,37 @@ export function menuFilterGroups(menu: MenuItem[]): FilterGroup[] {
       return FILTER_PARAMS.includes(param) && value ? [{ param, value, label: child.label }] : [];
     });
     return options.length ? [{ title: item.label, options }] : [];
+  });
+}
+
+const ALWAYS_LISTED = ["category", "gender", "q"];
+
+/**
+ * The shop's checkboxes: the header menu's filtered links, then fabric and the other product details.
+ * Category and gender choices are always listed. The others appear only when some product matches them,
+ * or when already ticked so they can be unticked.
+ */
+export function shopFilterGroups(menu: MenuItem[], fabrics: string[], offered: Set<string>): FilterGroup[] {
+  const standard: FilterGroup[] = [
+    { title: "Fabric", options: fabrics.map((f) => ({ param: "fabric", value: f, label: f })) },
+    { title: "Gender", options: GENDERS.map((g) => ({ param: "gender", value: g, label: GENDER_LABELS[g] })) },
+    { title: "Kit Type", options: KIT_TYPES.map((k) => ({ param: "kit", value: k, label: KIT_TYPE_LABELS[k] })) },
+    {
+      title: "Offers",
+      options: [
+        { param: "sale", value: "1", label: "On sale" },
+        { param: "season", value: "current", label: "25/26 Season" },
+      ],
+    },
+  ];
+  const seen = new Set<string>();
+  return [...menuFilterGroups(menu), ...standard].flatMap((group) => {
+    const options = group.options.filter((o) => {
+      const key = `${o.param}=${o.value}`;
+      if (seen.has(key) || (!ALWAYS_LISTED.includes(o.param) && !offered.has(key))) return false;
+      seen.add(key);
+      return true;
+    });
+    return options.length ? [{ ...group, options }] : [];
   });
 }
