@@ -1194,7 +1194,7 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
   };
 
   const stage = (
-    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(48vh,560px)] origin-top md:h-[min(62vh,560px)]">
+    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(46svh,560px)] origin-top md:h-[min(62vh,560px)]">
       <div aria-hidden="true" className="absolute left-1/2 top-[-40vh] h-[40vh] w-[3px] -translate-x-1/2 rounded-full" style={{ background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 50%, white), var(--color-muted-foreground), color-mix(in oklab, var(--color-muted-foreground) 50%, black))", top: `calc(-40vh + ${(HOOK_TOP / VB_H) * 100}%)` }} />
       <div
         className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
@@ -1219,15 +1219,15 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
   );
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex overflow-y-auto p-6 pt-24 text-foreground md:pt-6" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-[600ms] ease-out"}`} onClick={dismiss} />
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex overflow-y-auto overscroll-contain px-6 pb-4 pt-16 text-foreground md:py-6" onKeyDown={onKeyDown}>
+      <div aria-hidden="true" className={`fixed inset-0 bg-background/95 backdrop-blur-xl transition-opacity motion-reduce:transition-none ${shown ? "opacity-100 duration-300" : "opacity-0 duration-[600ms] ease-out"}`} onClick={dismiss} />
       <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground outline-none transition-[opacity,color] duration-300 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
         {labels.close}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
-      <div className="relative m-auto grid w-full max-w-5xl items-center gap-6 md:gap-10 md:pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="relative m-auto grid w-full max-w-5xl items-center gap-3 md:gap-10 md:pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         {stage}
-        <div className={`flex flex-col gap-4 text-center transition-[opacity,transform] motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100 delay-150 duration-500" : "translate-y-2 opacity-0 delay-0 duration-200"}`}>
+        <div className={`flex flex-col gap-3 text-center md:gap-4 transition-[opacity,transform] motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100 delay-150 duration-500" : "translate-y-2 opacity-0 delay-0 duration-200"}`}>
           <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
           <h3 id={titleId} className="text-2xl font-medium tracking-tight sm:text-3xl">{item.name}</h3>
           {item.price}
