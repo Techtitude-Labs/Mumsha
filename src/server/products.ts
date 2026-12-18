@@ -105,7 +105,6 @@ export type ProductFilters = {
   q?: string;
   sort?: SortOption;
   featured?: boolean;
-  popular?: boolean;
   currentSeason?: boolean;
   onSale?: boolean;
   excludeId?: number;
@@ -166,7 +165,6 @@ async function publicWhere(filters: ProductFilters): Promise<SQL | undefined> {
   if (filters.minPrice) conditions.push(sql`${effectivePrice} >= ${filters.minPrice}`);
   if (filters.maxPrice) conditions.push(sql`${effectivePrice} <= ${filters.maxPrice}`);
   if (filters.featured) conditions.push(eq(products.isFeatured, true));
-  if (filters.popular) conditions.push(eq(products.isPopular, true));
   if (filters.currentSeason) conditions.push(eq(products.isCurrentSeason, true));
   if (filters.onSale) conditions.push(isNotNull(products.discountPrice));
   if (filters.excludeId) conditions.push(ne(products.id, filters.excludeId));
@@ -194,6 +192,17 @@ export async function listProducts(filters: ProductFilters = {}) {
     page,
     pageCount: Math.max(1, Math.ceil(totals.total / pageSize)),
   };
+}
+
+/** These products in the order given, leaving out any that are not in the shop. */
+export async function listProductsByIds(ids: number[]): Promise<ProductView[]> {
+  if (ids.length === 0) return [];
+  const rows = await queryDetailed({ where: and(await publicWhere({}), inArray(products.id, ids)) });
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.flatMap((id) => {
+    const row = byId.get(id);
+    return row ? [toProductView(row)] : [];
+  });
 }
 
 /** The filter choices ("param=value") that at least one product in the shop matches. */

@@ -8,18 +8,22 @@ import { LogoWall } from "@/components/shop/logo-wall";
 import { ProductCarousel } from "@/components/shop/product-carousel";
 import { BannerView } from "@/components/shop/banner-view";
 import type { ProductView } from "@/lib/types";
+import { MAX_SECTION_PRODUCTS } from "@/lib/home-sections";
 import { getHomeBanners } from "@/server/banners";
 import { whatsappLink } from "@/lib/whatsapp";
 import { listCategories } from "@/server/categories";
-import { getProductBySlugOrId, listProducts, type ProductFilters } from "@/server/products";
+import { getProductBySlugOrId, listProducts, listProductsByIds } from "@/server/products";
 import { listPublishedReviews } from "@/server/reviews";
 import { getSettings } from "@/server/settings";
 
 // Left to right, as they hang in the hero.
 const HERO_PRODUCTS = ["custom-design-08", "custom-design-05", "custom-design-12", "custom-design-11", "custom-design-09", "custom-design-10", "custom-design-07"];
 
-const shelf = async (filters: ProductFilters) =>
-  (await listProducts({ pageSize: 10, ...filters })).items;
+// The owner's picks for a row, or the newest products while it has none.
+const shelf = async (ids: number[]) => {
+  const picked = await listProductsByIds(ids);
+  return picked.length > 0 ? picked : (await listProducts({ sort: "newest", pageSize: MAX_SECTION_PRODUCTS })).items;
+};
 
 function Shelf({ title, products, href }: { title: string; products: ProductView[]; href: string }) {
   if (products.length === 0) return null;
@@ -39,14 +43,13 @@ function Shelf({ title, products, href }: { title: string; products: ProductView
 export default async function HomePage() {
   // Settings first: it also sets the currency label the product cards use.
   const settings = await getSettings();
-  const [banners, categories, featured, season, latest, popular, offers, reviews] = await Promise.all([
+  const picks = settings.homeSections;
+  const [banners, categories, featured, season, latest, reviews] = await Promise.all([
     getHomeBanners(),
     listCategories(),
-    shelf({ featured: true }),
-    shelf({ currentSeason: true }),
-    shelf({ sort: "newest" }),
-    shelf({ popular: true, sort: "best-selling" }),
-    shelf({ onSale: true }),
+    shelf(picks.featured),
+    shelf(picks.season),
+    shelf(picks.newest),
     listPublishedReviews(),
   ]);
 
@@ -111,12 +114,10 @@ export default async function HomePage() {
       <div className="mt-12" />
 
       {posters("promo_season")}
-      <Shelf title="Current Season" products={season} href="/shop?season=current" />
+      <Shelf title="Season's Wardrobe" products={season} href="/shop?season=current" />
       {posters("promo_national")}
-      <Shelf title="Latest Arrivals" products={latest} href="/shop?sort=newest" />
+      <Shelf title="Fresh Threads" products={latest} href="/shop?sort=newest" />
 
-      <Shelf title="Fans Favourites" products={popular} href="/shop?sort=best-selling" />
-      <Shelf title="Special Offers" products={offers} href="/shop?sale=1" />
       {posters("promo_custom")}
 
       <section className="wrap pt-12 text-center">

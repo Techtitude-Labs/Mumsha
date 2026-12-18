@@ -96,7 +96,6 @@ const RAIL_SLOTS = [
 const FLAGS = [
   ["isActive", "Visible in shop"],
   ["isFeatured", "Featured"],
-  ["isPopular", "Fans favourite"],
   ["isCurrentSeason", "Current season"],
 ] as const;
 

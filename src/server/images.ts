@@ -55,6 +55,30 @@ export async function uploadImage(file: File): Promise<{ url: string; publicId: 
   return { url: mediaUrl(id), publicId: null };
 }
 
+/** The account's current usage as Cloudinary reports it (they refresh it about once a day). */
+export async function cloudinaryUsage() {
+  if (!configure()) return { status: "off" as const };
+  try {
+    const usage = await cloudinary.api.usage({ timeout: 8000 });
+    return {
+      status: "ok" as const,
+      plan: String(usage.plan),
+      updated: String(usage.last_updated),
+      files: Number(usage.resources ?? 0),
+      storageBytes: Number(usage.storage?.usage ?? 0),
+      // Paid plans without credits set a plain storage limit instead.
+      storageLimitBytes: Number(usage.storage?.limit ?? 0),
+      bandwidthBytes: Number(usage.bandwidth?.usage ?? 0),
+      transformations: Number(usage.transformations?.usage ?? 0),
+      credits: usage.credits?.limit ? { used: Number(usage.credits.usage), limit: Number(usage.credits.limit) } : null,
+    };
+  } catch (error) {
+    // The SDK's error can echo the request, so only its message is logged.
+    console.error("Could not read Cloudinary usage", (error as { error?: { message?: string } }).error?.message);
+    return { status: "error" as const };
+  }
+}
+
 /** Best effort: removes images no longer used by a product. */
 export async function destroyImages(publicIds: string[]): Promise<void> {
   if (publicIds.length === 0 || !configure()) return;

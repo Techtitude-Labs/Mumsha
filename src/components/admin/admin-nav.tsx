@@ -27,6 +27,7 @@ function NavIcon({ name, size = 18 }: { name: string; size?: number }) {
 const LINKS = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/products", label: "Products", icon: "products" },
+  { href: "/admin/home-products", label: "Home Page Products", icon: "home-products" },
   { href: "/admin/categories", label: "Categories", icon: "categories" },
   { href: "/admin/reviews", label: "Customer Reviews", icon: "reviews", count: "pendingReviews" },
   { href: "/admin/banners", label: "Banners & Promotions", icon: "banners" },

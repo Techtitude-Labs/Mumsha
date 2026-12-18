@@ -77,8 +77,8 @@ export type BulkStatus = (typeof BULK_STATUSES)[number];
 export const BANNER_PLACEMENTS = [
   { value: "hero", label: "Homepage hero", hint: "Replaces the hanging-jersey hero. Only the first visible banner is used.", size: "1440 × 714 px", phoneSize: "800 × 1000 px" },
   { value: "category", label: "Shop by Category tiles", hint: "The first is the large tile. The picture carries its own headline; the title is only read aloud. Use the same size for all three.", size: "1376 × 768 px (16:9)", phoneSize: "1376 × 768 px (16:9)" },
-  { value: "promo_season", label: "Promotion above Current Season", hint: "All visible banners show, one under another.", size: "1440 × 600 px", phoneSize: "800 × 1000 px" },
-  { value: "promo_national", label: "Promotion above Latest Arrivals", hint: "All visible banners show, one under another.", size: "1440 × 600 px", phoneSize: "800 × 1000 px" },
+  { value: "promo_season", label: "Promotion above Season's Wardrobe", hint: "All visible banners show, one under another.", size: "1440 × 600 px", phoneSize: "800 × 1000 px" },
+  { value: "promo_national", label: "Promotion above Fresh Threads", hint: "All visible banners show, one under another.", size: "1440 × 600 px", phoneSize: "800 × 1000 px" },
   { value: "promo_custom", label: "Promotion above the FAQ", hint: "All visible banners show, one under another.", size: "1440 × 600 px", phoneSize: "800 × 1000 px" },
   { value: "strip", label: "Bottom picture strip", hint: "A wide picture above the footer.", size: "1440 × 477 px", phoneSize: "800 × 640 px" },
 ] as const;

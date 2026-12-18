@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DISTRICTS, LEAGUES } from "./constants";
 import { bulkPricingSchema, fabricsSchema } from "./bulk-pricing";
+import { homeSectionsSchema } from "./home-sections";
 import { MAX_LOGOS, slugSchema, withSlugs } from "./home-logos";
 import { menuSchema } from "./menu";
 
@@ -37,6 +38,7 @@ export const settingsSchema = z.object({
     .refine((list) => new Set(list.map((l) => l.slug)).size === list.length, "Each league can only be listed once"),
   companies: z.array(z.object({ name: logoName, logoUrl: optionalImage })).max(MAX_LOGOS),
   shopName: text(60).min(2),
+  homeSections: homeSectionsSchema,
   menu: menuSchema,
   bulkPricing: bulkPricingSchema,
   fabrics: fabricsSchema,
@@ -65,6 +67,7 @@ export type Settings = z.infer<typeof settingsSchema>;
 
 export const DEFAULT_SETTINGS: Settings = {
   shopName: "Mumsha Garment Industries",
+  homeSections: { featured: [], season: [], newest: [] },
   // Empty means the standard menu (see defaultMenu).
   menu: [],
   leagues: LEAGUES.map((l) => ({ ...l, logoUrl: "" })),
