@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ProductView } from "@/lib/types";
 import { DEFAULT_LABELS, Defs, Detail } from "./clothing-rail-hero";
 import { Price } from "./price";
@@ -29,6 +29,12 @@ export function LockerHero({ eyebrow, heading, products }: { eyebrow: string; he
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [lifted, setLifted] = useState(false);
+  // The shirts look like part of the photo, so they swing and a label invites a tap or click until one has been opened.
+  const [tried, setTried] = useState(false);
+  // The back views are only seen in the popup, so they are fetched once the page is up, ready for the first turn.
+  useEffect(() => {
+    for (const [id] of JERSEYS) new window.Image().src = cutout(id, "back");
+  }, []);
   // Stable, because the detail view restarts its fly-out animation when these change.
   const source = useCallback(() => (open === null ? null : (links.current[open]?.getBoundingClientRect() ?? null)), [open]);
   const close = useCallback(() => {
@@ -58,16 +64,19 @@ export function LockerHero({ eyebrow, heading, products }: { eyebrow: string; he
                   if (!products[i] || event.metaKey || event.ctrlKey || event.shiftKey) return;
                   event.preventDefault();
                   setOpen(i);
+                  setTried(true);
                 }}
                 aria-label={`${country} jersey`}
-                className="group block size-full origin-top transition-transform duration-300 hover:rotate-1 focus-visible:rotate-1"
+                style={{ animationDelay: `${i * 0.14}s` }}
+                className={`group block size-full origin-top transition-transform duration-300 hover:rotate-1 focus-visible:rotate-1 ${tried ? "" : "jersey-nudge"}`}
               >
                 <Image
                   src={cutout(id, "front")}
                   alt=""
                   fill
-                  priority
-                  sizes="23vw"
+                  preload
+                  // Served as-is, so the popup shows the very file already loaded here, with no blank moment.
+                  unoptimized
                   className="-translate-y-[1.1%] object-contain brightness-[0.92] drop-shadow-[8px_10px_10px_rgba(0,0,0,0.55)] transition-[filter] group-hover:brightness-105"
                 />
               </Link>
@@ -75,10 +84,18 @@ export function LockerHero({ eyebrow, heading, products }: { eyebrow: string; he
           ))}
         </ul>
         </div>
+        {/* Under the shirts, which end 83% down the photo. Outside the photo's box, so the bottom shade doesn't cover it. */}
+        {!tried && products.some(Boolean) && (
+          <p aria-hidden="true" className="pointer-events-none absolute top-[83.5%] lg:[@media(max-height:700px)]:top-[80%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold whitespace-nowrap text-black uppercase shadow-lg sm:px-4 sm:text-xs">
+            <Image src="/icons/tap-hand.png" alt="" width={18} height={18} unoptimized className="size-4 motion-safe:animate-bounce sm:size-[18px]" />
+            <span className="[@media(hover:hover)]:hidden">Tap to view</span>
+            <span className="hidden [@media(hover:hover)]:inline">Click to view</span>
+          </p>
+        )}
       </div>
 
-      {/* Below the photo on phones; over the lower shelves on wider screens. */}
-      <div className="relative z-20 flex flex-col items-center gap-3 px-5 py-6 text-center sm:absolute sm:inset-x-0 sm:bottom-0 sm:flex-row sm:justify-between sm:bg-gradient-to-t sm:from-black/90 sm:to-transparent sm:px-[3vw] sm:pt-10 sm:text-left">
+      {/* Below the photo on phones and tablets; over the lower shelves on wider screens. */}
+      <div className="relative z-20 flex flex-col items-center gap-3 px-5 py-6 text-center lg:absolute lg:inset-x-0 lg:bottom-0 lg:flex-row lg:justify-between lg:bg-gradient-to-t lg:from-black/90 lg:to-transparent lg:px-[3vw] lg:pt-10 lg:text-left">
         <div>
           <p className="text-xs font-semibold tracking-[0.25em] uppercase">{eyebrow}</p>
           <h1 className="text-[clamp(1.6rem,3.5vw,3.5rem)] leading-tight font-extrabold uppercase drop-shadow-lg">{heading}</h1>
