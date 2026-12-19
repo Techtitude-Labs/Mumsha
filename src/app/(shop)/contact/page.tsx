@@ -10,7 +10,12 @@ export const metadata: Metadata = { title: "Contact Us" };
 export default async function ContactPage() {
   const settings = await getSettings();
   const chat = whatsappLink(settings.whatsappNumber);
-  const place = settings.address && encodeURIComponent(`${settings.address}, Sri Lanka`);
+  // Exact coordinates from the admin win over searching for the address.
+  const { mapLatitude, mapLongitude, address } = settings;
+  const place =
+    mapLatitude && mapLongitude
+      ? encodeURIComponent(`${mapLatitude},${mapLongitude}`)
+      : address && encodeURIComponent(`${address}, Sri Lanka`);
 
   return (
     <div className="wrap py-10">
@@ -35,14 +40,14 @@ export default async function ContactPage() {
         <section aria-labelledby="contact-map" className="mt-10">
           <h2 id="contact-map" className="mb-4 text-lg font-bold uppercase">Find us</h2>
           <iframe
-            title={`Map showing ${settings.address}`}
+            title={`Map showing ${address || "our location"}`}
             src={`https://www.google.com/maps?q=${place}&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
             className="h-72 w-full border border-black/15 sm:h-96"
           />
-          <a href={`https://www.google.com/maps/search/?api=1&query=${place}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
+          <a href={`https://www.google.com/maps/search/?api=1&query=${place}`} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-full items-center justify-center bg-black px-6 py-3 text-sm font-bold text-white uppercase transition-opacity hover:opacity-85 sm:inline-flex sm:w-auto">
             Open in Google Maps
           </a>
         </section>

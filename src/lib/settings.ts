@@ -26,6 +26,14 @@ export const imageUrlSchema = z
 
 const optionalImage = z.union([z.literal(""), imageUrlSchema]);
 
+/** A map coordinate typed as text, or empty. */
+const coordinate = (limit: number, name: string) =>
+  z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => v === "" || (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(Number(v)) <= limit), `Enter a ${name} between -${limit} and ${limit}, or leave empty`);
+
 const money = z.coerce.number().int().min(0).max(1_000_000);
 
 const logoName = z.string().trim().min(1, "Give every logo a name").max(60);
@@ -58,6 +66,8 @@ export const settingsSchema = z.object({
   email: text(100),
   address: text(200),
   factoryAddress: text(200),
+  mapLatitude: coordinate(90, "latitude"),
+  mapLongitude: coordinate(180, "longitude"),
   instagramUrl: optionalUrl,
   facebookUrl: optionalUrl,
   tiktokUrl: optionalUrl,
@@ -109,6 +119,9 @@ export const DEFAULT_SETTINGS: Settings = {
   email: "mumshagarments@gmail.com",
   address: "127/C/02, Kandy Road, Thihariya",
   factoryAddress: "Millagahawatha, Thihariya",
+  // Empty means the map searches for the office address.
+  mapLatitude: "",
+  mapLongitude: "",
   instagramUrl: "",
   facebookUrl: "",
   tiktokUrl: "",

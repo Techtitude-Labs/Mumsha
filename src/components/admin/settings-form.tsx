@@ -61,6 +61,26 @@ export function SettingsForm({ initial, categories }: { initial: Settings; categ
           {text("facebookUrl", "Facebook link", "https://facebook.com/yourshop")}
           {text("tiktokUrl", "TikTok link", "https://tiktok.com/@yourshop")}
         </div>
+        <h3 className="mt-6 text-sm font-bold">Map location on the Contact Us page</h3>
+        <p className="mt-1 mb-3 text-sm text-black/60">
+          In Google Maps, right-click your building and click the two numbers at the top to copy them, then paste them into the latitude box. Leave both empty to search for the office address instead.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-semibold">
+            Latitude
+            <input
+              value={values.mapLatitude}
+              placeholder="7.123456"
+              onChange={(e) => {
+                // Google Maps copies both numbers together, so split them into the two boxes.
+                const [latitude, longitude] = e.target.value.split(",");
+                setValues((v) => ({ ...v, mapLatitude: latitude, mapLongitude: longitude?.trim() || v.mapLongitude }));
+              }}
+              className={field}
+            />
+          </label>
+          {text("mapLongitude", "Longitude", "80.123456")}
+        </div>
       </Panel>
 
       <Panel title="Shop front">
