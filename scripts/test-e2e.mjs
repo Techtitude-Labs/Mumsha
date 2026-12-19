@@ -341,19 +341,20 @@ async function main() {
     const laLiga = await total("league=la-liga");
     const serieA = await total("league=serie-a");
     assert.equal(await total("league=la-liga&league=serie-a"), laLiga + serieA);
-    assert.equal(await total("kit=away"), 1);
+    assert.equal(await total("type=polo"), 0);
+    assert.ok((await total("type=jersey")) > 0);
     // Unisex shirts show for men, but not under Kids.
     assert.equal(await total("gender=men"), await total(""));
     assert.equal(await total("gender=kids"), 0);
-    const page = await call("/shop?league=la-liga&league=serie-a&kit=home");
+    const page = await call("/shop?league=la-liga&league=serie-a&type=jersey");
     assert.equal(page.status, 200);
   });
 
   await test("editing keeps filter and rail fields; reviews follow their jersey", async () => {
     const target = (await call("/api/products?q=chelsea")).data.items[0];
-    assert.equal(target.kitType, "home");
+    assert.equal(target.productType, "jersey");
     const edit = await call(`/api/products/${target.id}`, { method: "PATCH", admin: true, body: { team: "Chelsea" } });
-    assert.equal(edit.data.product.kitType, "home");
+    assert.equal(edit.data.product.productType, "jersey");
     assert.match(edit.data.product.railFrontUrl, /rail-front/);
 
     const added = await call("/api/products", {

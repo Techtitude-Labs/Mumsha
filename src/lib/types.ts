@@ -1,4 +1,4 @@
-import type { Gender, KitType } from "./constants";
+import type { Gender, ProductType } from "./constants";
 
 export type SizeView = {
   id: number;
@@ -12,7 +12,7 @@ export type ProductView = {
   team: string;
   league: string | null;
   gender: Gender;
-  kitType: KitType | null;
+  productType: ProductType | null;
   /** Cut-out pictures for the homepage clothing rail. */
   rail: { front: string; back: string | null; side: string | null } | null;
   description: string;

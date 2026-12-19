@@ -26,23 +26,22 @@ type Demo = {
   price?: number;
   discount?: number;
   flags?: ("featured" | "popular" | "season")[];
-  kit?: "home" | "away" | "third" | "training";
 };
 
 const DEMO: Demo[] = [
-  { art: "japan-2006", kit: "home", name: "2006 Japan Jersey", team: "Japan", category: "retro", flags: ["featured", "popular"] },
-  { art: "barcelona-2017", kit: "home", name: "2017-18 FC Barcelona Jersey", team: "FC Barcelona", category: "retro", league: "la-liga", flags: ["featured", "popular"] },
-  { art: "juventus-home", kit: "home", name: "2025-26 Juventus Home Jersey (Player Edition)", team: "Juventus", category: "football-clubs", league: "serie-a", flags: ["featured", "popular", "season"] },
-  { art: "chelsea-home", kit: "home", name: "2025-26 Chelsea Home Jersey (Player Edition)", team: "Chelsea", category: "football-clubs", league: "premier-league", flags: ["featured", "popular", "season"] },
-  { art: "argentina-home", kit: "home", name: "Argentina Home Jersey", team: "Argentina", category: "national-teams", flags: ["featured", "popular"] },
-  { art: "brazil-home", kit: "home", name: "Brazil Home Jersey", team: "Brazil", category: "national-teams", discount: 7500, flags: ["featured", "season"] },
-  { art: "portugal-home", kit: "home", name: "Portugal Home Jersey", team: "Portugal", category: "national-teams", flags: ["featured", "popular"] },
-  { art: "germany-away", kit: "away", name: "Germany Away Jersey", team: "Germany", category: "international-teams", discount: 7200, flags: ["season"] },
-  { art: "milan-retro", kit: "home", name: "AC Milan Retro Home Jersey", team: "AC Milan", category: "retro", league: "serie-a", discount: 6900, flags: ["featured", "popular"] },
-  { art: "united-retro", kit: "home", name: "Manchester United Retro Jersey", team: "Manchester United", category: "retro", league: "premier-league", flags: ["popular"] },
-  { art: "miami-home", kit: "home", name: "Inter Miami Home Jersey", team: "Inter Miami", category: "international-teams", flags: ["season"] },
-  { art: "training-black", kit: "training", name: "Pro Training Jersey - Black", team: "Training", category: "training", price: 3200, discount: 2800 },
-  { art: "training-teal", kit: "training", name: "Club Training Jersey - Teal", team: "Training", category: "training", price: 3200 },
+  { art: "japan-2006", name: "2006 Japan Jersey", team: "Japan", category: "retro", flags: ["featured", "popular"] },
+  { art: "barcelona-2017", name: "2017-18 FC Barcelona Jersey", team: "FC Barcelona", category: "retro", league: "la-liga", flags: ["featured", "popular"] },
+  { art: "juventus-home", name: "2025-26 Juventus Home Jersey (Player Edition)", team: "Juventus", category: "football-clubs", league: "serie-a", flags: ["featured", "popular", "season"] },
+  { art: "chelsea-home", name: "2025-26 Chelsea Home Jersey (Player Edition)", team: "Chelsea", category: "football-clubs", league: "premier-league", flags: ["featured", "popular", "season"] },
+  { art: "argentina-home", name: "Argentina Home Jersey", team: "Argentina", category: "national-teams", flags: ["featured", "popular"] },
+  { art: "brazil-home", name: "Brazil Home Jersey", team: "Brazil", category: "national-teams", discount: 7500, flags: ["featured", "season"] },
+  { art: "portugal-home", name: "Portugal Home Jersey", team: "Portugal", category: "national-teams", flags: ["featured", "popular"] },
+  { art: "germany-away", name: "Germany Away Jersey", team: "Germany", category: "international-teams", discount: 7200, flags: ["season"] },
+  { art: "milan-retro", name: "AC Milan Retro Home Jersey", team: "AC Milan", category: "retro", league: "serie-a", discount: 6900, flags: ["featured", "popular"] },
+  { art: "united-retro", name: "Manchester United Retro Jersey", team: "Manchester United", category: "retro", league: "premier-league", flags: ["popular"] },
+  { art: "miami-home", name: "Inter Miami Home Jersey", team: "Inter Miami", category: "international-teams", flags: ["season"] },
+  { art: "training-black", name: "Pro Training Jersey - Black", team: "Training", category: "training", price: 3200, discount: 2800 },
+  { art: "training-teal", name: "Club Training Jersey - Teal", team: "Training", category: "training", price: 3200 },
   { art: "custom-team", name: "Custom Team Jersey (Name & Number)", team: "Your Team", category: "custom", price: 4500 },
 ];
 
@@ -89,7 +88,7 @@ async function main() {
             "Sample listing — replace this with your own description. Breathable, quick-dry fabric with a comfortable fit for match days and everyday wear. Wash cold, inside out.",
           price: demo.price ?? 8400,
           discountPrice: demo.discount ?? null,
-          kitType: demo.kit ?? null,
+          productType: "jersey",
           railFrontUrl: `/demo/kits/${demo.art}-rail-front.webp`,
           railBackUrl: `/demo/kits/${demo.art}-rail-back.webp`,
           colors: demo.category === "custom" ? ["Purple", "Red", "Blue", "Black"] : [],

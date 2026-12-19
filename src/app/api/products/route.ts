@@ -1,4 +1,4 @@
-import { GENDERS, KIT_TYPES, SORT_OPTIONS } from "@/lib/constants";
+import { GENDERS, PRODUCT_TYPES, SORT_OPTIONS } from "@/lib/constants";
 import { createProductSchema } from "@/lib/validation";
 import { logActivity } from "@/server/activity";
 import { json, readBody, requireAdmin, route } from "@/server/api";
@@ -10,7 +10,7 @@ export const GET = route(async (request) => {
     category: params.get("category") ?? undefined,
     leagues: params.getAll("league"),
     genders: GENDERS.filter((g) => params.getAll("gender").includes(g)),
-    kits: KIT_TYPES.filter((k) => params.getAll("kit").includes(k)),
+    types: PRODUCT_TYPES.filter((t) => params.getAll("type").includes(t)),
     fabrics: params.getAll("fabric"),
     minPrice: Number(params.get("min")) || undefined,
     maxPrice: Number(params.get("max")) || undefined,

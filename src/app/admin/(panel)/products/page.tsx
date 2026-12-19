@@ -32,7 +32,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
         </Link>
       </PageTitle>
       <form key={JSON.stringify(query)} role="search" className="mb-4 flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Search name or team" aria-label="Search products" className={control} />
+        <input name="q" defaultValue={q} placeholder="Search name or brand" aria-label="Search products" className={control} />
         <select name="category" defaultValue={categoryId ?? ""} aria-label="Category" className={control}>
           <option value="">All categories</option>
           {categories.map((c) => (

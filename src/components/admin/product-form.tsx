@@ -8,12 +8,12 @@ import { toast } from "sonner";
 import {
   GENDERS,
   GENDER_LABELS,
-  KIT_TYPES,
-  KIT_TYPE_LABELS,
+  PRODUCT_TYPES,
+  PRODUCT_TYPE_LABELS,
   MAX_PRODUCT_IMAGES,
   SIZE_OPTIONS,
   type Gender,
-  type KitType,
+  type ProductType,
 } from "@/lib/constants";
 import type { FabricPricing } from "@/lib/bulk-pricing";
 import { api } from "./client";
@@ -37,7 +37,7 @@ export type ProductFormValues = {
   categoryId: number | "";
   league: string;
   gender: Gender;
-  kitType: KitType | "";
+  productType: ProductType | "";
   rail: { front: string; back: string; side: string };
   description: string;
   price: string;
@@ -68,7 +68,7 @@ const EMPTY: ProductFormValues = {
   categoryId: "",
   league: "",
   gender: "unisex",
-  kitType: "",
+  productType: "",
   rail: { front: "", back: "", side: "" },
   description: "",
   price: "",
@@ -161,7 +161,7 @@ export function ProductForm({
       categoryId: values.categoryId,
       league: values.league || null,
       gender: values.gender,
-      kitType: values.kitType || null,
+      productType: values.productType || null,
       railFrontUrl: values.rail.front || null,
       railBackUrl: values.rail.back || null,
       railSideUrl: values.rail.side || null,
@@ -223,7 +223,7 @@ export function ProductForm({
       <Panel title="Details">
         <div className="grid gap-4 sm:grid-cols-2">
           {text("name", "Product name", 120)}
-          {text("team", "Team or country", 80)}
+          {text("team", "Brand", 80)}
           <label className="block text-sm font-semibold">
             Category
             <select required value={values.categoryId} onChange={(e) => set("categoryId", e.target.value ? Number(e.target.value) : "")} className={field}>
@@ -253,11 +253,11 @@ export function ProductForm({
             </select>
           </label>
           <label className="block text-sm font-semibold">
-            Kit type (optional)
-            <select value={values.kitType} onChange={(e) => set("kitType", e.target.value as KitType | "")} className={field}>
+            Product type (optional)
+            <select value={values.productType} onChange={(e) => set("productType", e.target.value as ProductType | "")} className={field}>
               <option value="">None</option>
-              {KIT_TYPES.map((k) => (
-                <option key={k} value={k}>{KIT_TYPE_LABELS[k]}</option>
+              {PRODUCT_TYPES.map((t) => (
+                <option key={t} value={t}>{PRODUCT_TYPE_LABELS[t]}</option>
               ))}
             </select>
           </label>

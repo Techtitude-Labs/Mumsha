@@ -137,6 +137,6 @@ It needs at least three such jerseys. With fewer, or when a banner photo is set 
 
 ## Shop and product pages
 
-- The filter boxes use each product's league, "Fits" and "Kit type" fields.
+- The filter boxes use each product's league, "Fits" and "Product type" fields.
 - Star ratings appear on a jersey once you add a review in Admin and choose that jersey.
 - Hearts are saved in the visitor's own browser (`/saved`).

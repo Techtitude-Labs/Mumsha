@@ -28,7 +28,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           categoryId: product.categoryId,
           league: product.league ?? "",
           gender: product.gender,
-          kitType: product.kitType ?? "",
+          productType: product.productType ?? "",
           rail: {
             front: product.railFrontUrl ?? "",
             back: product.railBackUrl ?? "",

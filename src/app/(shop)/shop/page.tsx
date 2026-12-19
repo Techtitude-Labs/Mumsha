@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ShopCard } from "@/components/shop/shop-card";
 import { FilterDrawer, FilterSidebar } from "@/components/shop/shop-filters";
 import { SortSelect } from "@/components/shop/sort-select";
-import { GENDERS, KIT_TYPES, SORT_OPTIONS } from "@/lib/constants";
+import { GENDERS, PRODUCT_TYPES, SORT_OPTIONS } from "@/lib/constants";
 import { defaultMenu, shopFilterGroups } from "@/lib/menu";
 import { cn } from "@/lib/utils";
 import { listCategories } from "@/server/categories";
@@ -22,7 +22,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   const category = get("category");
   const leagues = all("league");
   const genders = GENDERS.filter((g) => all("gender").includes(g));
-  const kits = KIT_TYPES.filter((k) => all("kit").includes(k));
+  const types = PRODUCT_TYPES.filter((t) => all("type").includes(t));
   const fabrics = all("fabric");
   const q = get("q")?.trim();
   const season = get("season") === "current";
@@ -37,7 +37,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
       category,
       leagues,
       genders,
-      kits,
+      types,
       fabrics,
       minPrice: Number(get("min")) || undefined,
       maxPrice: Number(get("max")) || undefined,

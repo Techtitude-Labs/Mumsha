@@ -9,7 +9,7 @@ import { PurchasePanel } from "@/components/shop/purchase-panel";
 import { ReviewForm } from "@/components/shop/review-form";
 import { ShopCard } from "@/components/shop/shop-card";
 import { Stars } from "@/components/shop/stars";
-import { GENDER_LABELS, KIT_TYPE_LABELS } from "@/lib/constants";
+import { GENDER_LABELS, PRODUCT_TYPE_LABELS } from "@/lib/constants";
 import { lkr } from "@/lib/format";
 import { getProductBySlugOrId, listProducts } from "@/server/products";
 import { getProductReviews } from "@/server/reviews";
@@ -53,10 +53,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const link = "font-semibold text-black underline underline-offset-2";
 
   const facts = [
-    ["Team", product.team],
+    ["Brand", product.team],
     ["Category", product.category.name],
     ["Fits", GENDER_LABELS[product.gender]],
-    ["Kit", product.kitType ? KIT_TYPE_LABELS[product.kitType] : ""],
+    ["Type", product.productType ? PRODUCT_TYPE_LABELS[product.productType] : ""],
     ["Sizes", product.sizes.map((s) => s.size).join(", ")],
     ["Colours", product.colors.join(", ")],
     ...product.specifications.map((spec) => [spec.label, spec.value]),

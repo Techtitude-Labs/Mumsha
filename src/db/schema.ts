@@ -12,7 +12,7 @@ import {
   BANNER_PLACEMENTS,
   BULK_STATUSES,
   GENDERS,
-  KIT_TYPES,
+  PRODUCT_TYPES,
   REVIEW_STATUSES,
 } from "../lib/constants";
 
@@ -70,7 +70,8 @@ export const products = sqliteTable(
       .references(() => categories.id, { onDelete: "restrict" }),
     league: text("league"),
     gender: text("gender", { enum: GENDERS }).notNull().default("unisex"),
-    kitType: text("kit_type", { enum: KIT_TYPES }),
+    // The column keeps its old name so the live database needs no migration.
+    productType: text("kit_type", { enum: PRODUCT_TYPES }),
     // Transparent cut-outs shown on the homepage clothing rail.
     railFrontUrl: text("rail_front_url"),
     railBackUrl: text("rail_back_url"),

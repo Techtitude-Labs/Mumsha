@@ -45,14 +45,28 @@ export const GENDER_LABELS: Record<Gender, string> = {
   unisex: "Unisex",
 };
 
-export const KIT_TYPES = ["home", "away", "third", "goalkeeper", "training"] as const;
-export type KitType = (typeof KIT_TYPES)[number];
-export const KIT_TYPE_LABELS: Record<KitType, string> = {
-  home: "Home",
-  away: "Away",
-  third: "Third",
-  goalkeeper: "Goalkeeper",
-  training: "Training",
+export const PRODUCT_TYPES = [
+  "jersey",
+  "polo",
+  "kids-polo",
+  "round-neck",
+  "colour-jersey",
+  "jacket",
+  "shorts",
+  "track-pants",
+  "jersey-set",
+] as const;
+export type ProductType = (typeof PRODUCT_TYPES)[number];
+export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
+  jersey: "Jersey",
+  polo: "Polo T-Shirt",
+  "kids-polo": "Kids Polo T-Shirt",
+  "round-neck": "Round Neck Jersey",
+  "colour-jersey": "Colour Jersey",
+  jacket: "Jersey Jacket",
+  shorts: "Shorts",
+  "track-pants": "Track Pants",
+  "jersey-set": "Jersey Set",
 };
 
 export const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "Kids 24", "Kids 28", "Kids 32"];

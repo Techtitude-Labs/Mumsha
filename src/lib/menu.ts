@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GENDERS, GENDER_LABELS, KIT_TYPES, KIT_TYPE_LABELS } from "./constants";
+import { GENDERS, GENDER_LABELS, PRODUCT_TYPES, PRODUCT_TYPE_LABELS } from "./constants";
 
 const label = z.string().trim().min(1, "Give every menu item a name").max(30);
 // A page on this site, or a full https:// address.
@@ -60,11 +60,11 @@ export function menuDestinations(categories: Category[], leagues: LeagueLink[]):
     { group: "Categories", links: categories.map((c) => ({ label: c.name, href: `/shop?category=${c.slug}` })) },
     { group: "Leagues", links: leagues.map((l) => ({ label: l.name, href: `/shop?league=${l.slug}` })) },
     { group: "Gender", links: GENDERS.map((g) => ({ label: GENDER_LABELS[g], href: `/shop?gender=${g}` })) },
-    { group: "Kit type", links: KIT_TYPES.map((k) => ({ label: KIT_TYPE_LABELS[k], href: `/shop?kit=${k}` })) },
+    { group: "Product type", links: PRODUCT_TYPES.map((t) => ({ label: PRODUCT_TYPE_LABELS[t], href: `/shop?type=${t}` })) },
   ];
 }
 
-const FILTER_PARAMS = ["category", "league", "gender", "kit", "season", "sale", "fabric", "q"];
+const FILTER_PARAMS = ["category", "league", "gender", "type", "season", "sale", "fabric", "q"];
 
 /** One filter checkbox per sub-menu item that points to a filtered shop page. */
 export function menuFilterGroups(menu: MenuItem[]): FilterGroup[] {
@@ -91,7 +91,7 @@ export function shopFilterGroups(menu: MenuItem[], fabrics: string[], offered: S
   const standard: FilterGroup[] = [
     { title: "Fabric", options: fabrics.map((f) => ({ param: "fabric", value: f, label: f })) },
     { title: "Gender", options: GENDERS.map((g) => ({ param: "gender", value: g, label: GENDER_LABELS[g] })) },
-    { title: "Kit Type", options: KIT_TYPES.map((k) => ({ param: "kit", value: k, label: KIT_TYPE_LABELS[k] })) },
+    { title: "Product Type", options: PRODUCT_TYPES.map((t) => ({ param: "type", value: t, label: PRODUCT_TYPE_LABELS[t] })) },
     {
       title: "Offers",
       options: [

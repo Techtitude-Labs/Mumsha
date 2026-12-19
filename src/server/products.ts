@@ -24,7 +24,8 @@ import {
 } from "@/db/schema";
 import {
   type Gender,
-  type KitType,
+  type ProductType,
+  PRODUCT_TYPES,
   type SortOption,
 } from "@/lib/constants";
 import { slugify } from "@/lib/format";
@@ -76,7 +77,8 @@ export function toProductView(row: ProductRecord, fabricPricing: FabricPricing[]
     team: row.team,
     league: row.league,
     gender: row.gender,
-    kitType: row.kitType,
+    // Rows saved before product types may still hold a kit type such as "home".
+    productType: PRODUCT_TYPES.find((t) => t === row.productType) ?? null,
     rail: row.railFrontUrl
       ? { front: row.railFrontUrl, back: row.railBackUrl, side: row.railSideUrl }
       : null,
@@ -100,7 +102,7 @@ export type ProductFilters = {
   /** Each list matches any of its values. */
   leagues?: string[];
   genders?: Gender[];
-  kits?: KitType[];
+  types?: ProductType[];
   fabrics?: string[];
   /** Rupees, compared with the starting price after any discount. */
   minPrice?: number;
@@ -161,7 +163,7 @@ async function publicWhere(filters: ProductFilters): Promise<SQL | undefined> {
       inArray(products.gender, adults ? [...filters.genders, "unisex"] : filters.genders),
     );
   }
-  if (filters.kits?.length) conditions.push(inArray(products.kitType, filters.kits));
+  if (filters.types?.length) conditions.push(inArray(products.productType, filters.types));
   if (filters.fabrics?.length) {
     conditions.push(sql`exists (select 1 from json_each(${products.fabrics}) where value in ${filters.fabrics})`);
   }
@@ -214,7 +216,7 @@ export async function listProductsByIds(ids: number[]): Promise<ProductView[]> {
 export async function listFilterValues(): Promise<Set<string>> {
   const rows = await db.query.products.findMany({
     where: await publicWhere({}),
-    columns: { league: true, gender: true, kitType: true, fabrics: true, discountPrice: true, isCurrentSeason: true },
+    columns: { league: true, gender: true, productType: true, fabrics: true, discountPrice: true, isCurrentSeason: true },
     with: { category: { columns: { slug: true } } },
   });
   const values = new Set<string>();
@@ -222,7 +224,7 @@ export async function listFilterValues(): Promise<Set<string>> {
     values.add(`category=${row.category.slug}`);
     values.add(`gender=${row.gender}`);
     if (row.league) values.add(`league=${row.league}`);
-    if (row.kitType) values.add(`kit=${row.kitType}`);
+    if (row.productType) values.add(`type=${row.productType}`);
     if (row.discountPrice !== null) values.add("sale=1");
     for (const fabric of row.fabrics) values.add(`fabric=${fabric}`);
   }

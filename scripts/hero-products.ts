@@ -32,7 +32,7 @@ async function main() {
       if (product.slug !== slug) {
         await tx
           .update(schema.products)
-          .set({ slug, name: `${country} Jersey`, team: country, categoryId: national.id, league: null, kitType: null, colors: [], description: `${country} national team jersey.`, isActive: true, isFeatured: true, isCurrentSeason: true })
+          .set({ slug, name: `${country} Jersey`, team: country, categoryId: national.id, league: null, productType: "jersey", colors: [], description: `${country} national team jersey.`, isActive: true, isFeatured: true, isCurrentSeason: true })
           .where(eq(schema.products.id, product.id));
       }
       await tx.update(schema.products).set({ railFrontUrl: null, railBackUrl: null, railSideUrl: null }).where(eq(schema.products.id, product.id));

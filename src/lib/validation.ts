@@ -4,7 +4,7 @@ import {
   BULK_STATUSES,
   DISTRICTS,
   GENDERS,
-  KIT_TYPES,
+  PRODUCT_TYPES,
   MAX_CART_LINES,
   MAX_PRODUCT_IMAGES,
   MAX_QUANTITY_PER_LINE,
@@ -60,12 +60,12 @@ const sizeSchema = z.object({
 
 const productFields = {
   name: z.string().trim().min(2, "Product name is required").max(120),
-  team: z.string().trim().min(2, "Team or country is required").max(80),
+  team: z.string().trim().min(2, "Brand is required").max(80),
   categoryId: z.number().int().positive({ error: "Choose a category" }),
   league: slugSchema.nullable(),
   description: z.string().trim().max(3000),
   gender: z.enum(GENDERS),
-  kitType: z.enum(KIT_TYPES).nullable(),
+  productType: z.enum(PRODUCT_TYPES).nullable(),
   railFrontUrl: imageUrlSchema.nullable(),
   railBackUrl: imageUrlSchema.nullable(),
   railSideUrl: imageUrlSchema.nullable(),
@@ -108,7 +108,7 @@ export const createProductSchema = z
   .object({
     ...productFields,
     gender: productFields.gender.default("unisex"),
-    kitType: productFields.kitType.default(null),
+    productType: productFields.productType.default(null),
     railFrontUrl: productFields.railFrontUrl.default(null),
     railBackUrl: productFields.railBackUrl.default(null),
     railSideUrl: productFields.railSideUrl.default(null),
