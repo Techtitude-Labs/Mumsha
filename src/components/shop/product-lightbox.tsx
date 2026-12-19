@@ -93,10 +93,10 @@ export function ProductLightbox({
       </button>
       {images.length > 1 && (
         <>
-          <button type="button" onClick={() => step(-1)} aria-label="Previous picture" className={cn(control, "left-3 top-1/2 -translate-y-1/2")}>
+          <button type="button" onClick={() => step(-1)} aria-label="Previous picture" className={cn(control, "bottom-4 left-3 size-9 lg:bottom-auto lg:top-1/2 lg:size-11 lg:-translate-y-1/2")}>
             <ChevronLeft className="size-5" />
           </button>
-          <button type="button" onClick={() => step(1)} aria-label="Next picture" className={cn(control, "right-3 top-1/2 -translate-y-1/2")}>
+          <button type="button" onClick={() => step(1)} aria-label="Next picture" className={cn(control, "bottom-4 right-3 size-9 lg:bottom-auto lg:top-1/2 lg:size-11 lg:-translate-y-1/2")}>
             <ChevronRight className="size-5" />
           </button>
         </>
