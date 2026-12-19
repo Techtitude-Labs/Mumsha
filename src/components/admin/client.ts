@@ -6,11 +6,17 @@ import { toast } from "sonner";
 
 export async function api<T = unknown>(url: string, method: string, body?: unknown): Promise<T> {
   const isForm = body instanceof FormData;
-  const response = await fetch(url, {
-    method,
-    headers: body && !isForm ? { "Content-Type": "application/json" } : undefined,
-    body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: body && !isForm ? { "Content-Type": "application/json" } : undefined,
+      body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    // fetch only throws when no reply came back at all, with a message such as "Failed to fetch".
+    throw new Error("Could not reach the server, so your change may not be saved. Check your connection, reload the page and try again.");
+  }
   const data = await response.json().catch(() => ({}));
   if (response.status === 401) {
     // A full navigation clears any stale admin screens.

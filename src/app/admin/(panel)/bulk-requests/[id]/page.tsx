@@ -5,6 +5,7 @@ import { BulkActions } from "@/components/admin/bulk-actions";
 import { BulkBadge } from "@/components/admin/list";
 import { PageTitle, Panel, outlineButton, smallButton } from "@/components/admin/ui";
 import { WhatsAppIcon } from "@/components/icons";
+import { CONTACT_CATEGORY } from "@/lib/constants";
 import { tierFor, tierPrice, tierQuantity } from "@/lib/bulk-pricing";
 import { formatDateTime } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -21,9 +22,10 @@ export default async function BulkRequestPage({ params }: PageProps<"/admin/bulk
   // A request for a fabric is guided by that fabric's own prices.
   const tier = tierFor(request.fabric ? (fabrics.find((f) => f.name === request.fabric)?.tiers ?? []) : bulkPricing, request.quantity);
 
-  const greeting = `Hello ${request.customerName}, this is ${shopName}. Thank you for your bulk order request for ${request.quantity} x ${request.productName}.`;
+  const fromContactPage = request.categoryName === CONTACT_CATEGORY;
+  const greeting = `Hello ${request.customerName}, this is ${shopName}. Thank you for ${fromContactPage ? "your message about" : "your bulk order request for"} ${request.quantity} x ${request.productName}.`;
   const chat = whatsappLink(request.phone, greeting);
-  const mail = `mailto:${encodeURIComponent(request.email).replace("%40", "@")}?subject=${encodeURIComponent(`Your bulk order request: ${request.productName}`)}&body=${encodeURIComponent(greeting)}`;
+  const mail = `mailto:${encodeURIComponent(request.email).replace("%40", "@")}?subject=${encodeURIComponent(`Your ${fromContactPage ? "enquiry" : "bulk order request"}: ${request.productName}`)}&body=${encodeURIComponent(greeting)}`;
 
   const facts: [string, string][] = [
     ["Customer", request.customerName],
@@ -33,8 +35,8 @@ export default async function BulkRequestPage({ params }: PageProps<"/admin/bulk
     ["Submitted", formatDateTime(request.createdAt)],
   ];
   const order: [string, string][] = [
-    ["Product", request.productName],
-    ["Category", request.categoryName],
+    [fromContactPage ? "Needs" : "Product", request.productName],
+    [fromContactPage ? "Sent from" : "Category", request.categoryName],
     ...(request.fabric ? ([["Fabric", request.fabric]] as [string, string][]) : []),
     ["Quantity", String(request.quantity)],
     ...(tier ? ([["Current price guide", `${tierPrice(tier)} per piece (${tierQuantity(tier)})`]] as [string, string][]) : []),

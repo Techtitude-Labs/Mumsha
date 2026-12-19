@@ -3,8 +3,8 @@ import { and, count, desc, eq, gte, lt, or, sql } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { db } from "@/db";
 import { bulkRequests } from "@/db/schema";
-import type { BulkStatus } from "@/lib/constants";
-import type { BulkRequestInput } from "@/lib/validation";
+import { CONTACT_CATEGORY, type BulkStatus } from "@/lib/constants";
+import type { BulkRequestInput, ContactInput } from "@/lib/validation";
 import { notFoundError } from "./errors";
 import { getProductBySlugOrId } from "./products";
 
@@ -27,6 +27,19 @@ export async function createBulkRequest(input: BulkRequestInput) {
     // Only a fabric the product really offers is kept.
     fabric: product.fabrics.includes(input.fabric) ? input.fabric : "",
     customisation: input.customisation,
+    message: input.message,
+  });
+}
+
+export async function createContactRequest(input: ContactInput) {
+  await db.insert(bulkRequests).values({
+    customerName: input.customerName,
+    organisation: input.organisation,
+    email: input.email,
+    phone: input.phone,
+    productName: input.subject,
+    categoryName: CONTACT_CATEGORY,
+    quantity: input.quantity,
     message: input.message,
   });
 }

@@ -69,8 +69,57 @@ export function SettingsForm({ initial, categories }: { initial: Settings; categ
           {text("announcement", "Top announcement line")}
           {text("currency", "Currency label (prices are not converted)", "LKR")}
           {text("heroTitle", "Large homepage heading")}
-          <div className="sm:col-span-2">{text("aboutText", "About the shop", "", 4)}</div>
           <ImageField label="Logo" hint="Required size: 512 × 512 px (square), PNG with a transparent background." value={values.logoUrl} onChange={(url) => set("logoUrl", url)} />
+        </div>
+      </Panel>
+
+      <Panel title="About Us page">
+        <div className="space-y-4">
+          <label className="block text-sm font-semibold">
+            Years of experience (0 = hide)
+            <input type="number" min={0} max={100} step={1} value={values.aboutYears} onChange={(e) => set("aboutYears", Number(e.target.value))} className={field} />
+          </label>
+          <p className="text-sm text-black/60">Number cards count up on the page and show a + sign. A card is hidden if its number is 0 or its label is empty.</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {values.aboutStats.map((stat, index) => {
+              const change = (patch: Partial<typeof stat>) =>
+                set("aboutStats", values.aboutStats.map((old, i) => (i === index ? { ...old, ...patch } : old)));
+              return (
+                <div key={index} className="space-y-2">
+                  <label className="block text-sm font-semibold">
+                    Card {index + 1} number
+                    <input type="number" min={0} max={10000000} step={1} value={stat.number} onChange={(e) => change({ number: Number(e.target.value) })} className={field} />
+                  </label>
+                  <label className="block text-sm font-semibold">
+                    Card {index + 1} label
+                    <input value={stat.label} maxLength={60} placeholder="Orders delivered" onChange={(e) => change({ label: e.target.value })} className={field} />
+                  </label>
+                </div>
+              );
+            })}
+          </div>
+          {text("aboutText", "Introduction (who we are)", "", 4)}
+          {text("aboutWork", "What we do", "", 4)}
+          <p className="text-sm text-black/60">The four points below appear as cards. Leave a title empty to hide that card. Upload an icon to replace the standard one, or remove yours to bring it back.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {values.aboutValues.map((value, index) => {
+              const change = (patch: Partial<typeof value>) =>
+                set("aboutValues", values.aboutValues.map((old, i) => (i === index ? { ...old, ...patch } : old)));
+              return (
+                <div key={index} className="space-y-2">
+                  <label className="block text-sm font-semibold">
+                    Point {index + 1} title
+                    <input value={value.title} maxLength={60} onChange={(e) => change({ title: e.target.value })} className={field} />
+                  </label>
+                  <label className="block text-sm font-semibold">
+                    Point {index + 1} text
+                    <textarea rows={3} value={value.text} maxLength={300} onChange={(e) => change({ text: e.target.value })} className={field} />
+                  </label>
+                  <ImageField label={`Point ${index + 1} icon`} hint="Square PNG with a transparent background, for example 512 × 512 px." value={value.icon} onChange={(icon) => change({ icon })} />
+                </div>
+              );
+            })}
+          </div>
         </div>
       </Panel>
 

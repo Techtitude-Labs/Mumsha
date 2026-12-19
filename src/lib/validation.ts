@@ -188,6 +188,19 @@ export const bulkRequestSchema = z
   });
 export type BulkRequestInput = z.output<typeof bulkRequestSchema>;
 
+/** The Contact Us form: a bulk request that is not about one product. */
+export const contactSchema = z.object({
+  customerName: z.string().trim().min(2, "Enter your name").max(100),
+  organisation: z.string().trim().max(100).default(""),
+  email: z.email("Enter a valid email address").max(150),
+  phone,
+  subject: z.string().trim().min(2, "Tell us what you need").max(100),
+  quantity: z.number({ error: "Enter how many you need" }).int("Enter a whole number").min(1, "Enter how many you need").max(100_000),
+  message: z.string().trim().min(2, "Write your message").max(1000),
+  website: honeypot,
+});
+export type ContactInput = z.output<typeof contactSchema>;
+
 export const bulkUpdateSchema = z
   .object({ status: z.enum(BULK_STATUSES), adminNote: z.string().trim().max(2000) })
   .partial()

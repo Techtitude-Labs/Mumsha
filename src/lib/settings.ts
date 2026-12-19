@@ -20,7 +20,7 @@ export const imageUrlSchema = z
   .refine(
     (v) =>
       /^https:\/\/res\.cloudinary\.com\/\S+$/.test(v) ||
-      /^\/(banners|demo|uploads|logos|about|Jersey|Hero-Jersey)\/[\w\-./]+$/.test(v),
+      /^\/(banners|demo|uploads|logos|about|media|Jersey|Hero-Jersey)\/[\w\-./]+$/.test(v),
     "Upload the image using the uploader",
   );
 
@@ -46,6 +46,11 @@ export const settingsSchema = z.object({
   announcement: text(120),
   heroTitle: text(60).min(2),
   aboutText: text(2000),
+  aboutYears: z.coerce.number().int().min(0).max(100),
+  aboutStats: z.array(z.object({ number: z.coerce.number().int().min(0).max(10_000_000), label: text(60) })).length(3),
+  aboutWork: text(2000),
+  // An empty icon means the card's standard one.
+  aboutValues: z.array(z.object({ title: text(60), text: text(300), icon: optionalImage.default("") })).length(4),
   garmentImages: z.array(optionalImage).length(6),
   currency: z.string().trim().min(1, "Enter a currency, e.g. LKR").max(6),
   whatsappNumber: text(20),
@@ -82,7 +87,21 @@ export const DEFAULT_SETTINGS: Settings = {
   heroTitle: "Claim Your Favourite Jerseys",
   currency: "LKR",
   aboutText:
-    "We are a small family sportswear shop. We help local players and fans find jerseys they are proud to wear, with friendly service and delivery across Sri Lanka.",
+    "We are a sportswear maker based in Thihariya, Sri Lanka. We help teams, schools, companies and fans get garments they are proud to wear, with honest advice, friendly service and delivery across the island.",
+  aboutYears: 7,
+  aboutStats: [
+    { number: 1000, label: "Happy customers islandwide" },
+    { number: 0, label: "" },
+    { number: 0, label: "" },
+  ],
+  aboutWork:
+    "We make jerseys, polo T-shirts, jackets, shorts and track pants. Tell us your colours, sizes, names and numbers, and we will prepare your order to match, whether it is for a sports team, a school, an office or an event.",
+  aboutValues: [
+    { title: "Quality", text: "We choose our fabrics with care and check the stitching and print before an order leaves us.", icon: "" },
+    { title: "Honesty", text: "We give clear prices and tell you truthfully what we can do and how long it will take.", icon: "" },
+    { title: "Made for you", text: "Your colours, your logo, your names and numbers, in the sizes your team needs.", icon: "" },
+    { title: "Service", text: "We stay in touch from your first message until the order is in your hands.", icon: "" },
+  ],
   // Sample gallery pictures until the shop owner uploads their own.
   garmentImages: ["/about/factory-1.webp", "/about/factory-2.webp", "/about/factory-3.webp", "", "", ""],
   whatsappNumber: "077 3788029",

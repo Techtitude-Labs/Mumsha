@@ -9,8 +9,8 @@ const LINKS = [
   { href: "/shop?category=custom-jerseys", label: "Custom Jerseys" },
   { href: "/shop?category=custom-polo-t-shirts", label: "Polo T-Shirts" },
   { href: "/shop?category=jersey-sets", label: "Jersey Sets" },
-  { href: "/shipping", label: "Shipping Information" },
-  { href: "/privacy", label: "Privacy & Policies" },
+  { href: "/delivery-info", label: "Delivery Info" },
+  { href: "/privacy", label: "Privacy Policy" },
 ];
 
 export function SiteFooter({ settings }: { settings: Settings }) {
@@ -20,7 +20,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
     { href: settings.tiktokUrl, label: "TikTok", Icon: TikTokIcon },
   ].filter((s) => s.href);
 
-  const links = [{ href: "/about", label: "About Us" }, ...LINKS];
+  const links = [{ href: "/about", label: "About Us" }, { href: "/contact", label: "Contact Us" }, ...LINKS];
 
   const phones = settings.phone ? settings.phone.split("/").map((number) => number.trim()) : [];
   const contacts = [
@@ -30,7 +30,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
       title: "Call Us",
       Icon: PhoneIcon,
       content: phones.length > 0 && phones.map((number) => (
-        <a key={number} href={`tel:${number.replace(/s/g, "")}`} className="block hover:text-white">{number}</a>
+        <a key={number} href={`tel:${number.replace(/\s/g, "")}`} className="block hover:text-white">{number}</a>
       )),
     },
     {
@@ -59,7 +59,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           <ul className="flex gap-3">
             {socials.map(({ href, label, Icon }) => (
               <li key={label}>
-                <a href={href!} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex size-10 items-center justify-center rounded-full border border-white/30 transition-colors hover:bg-white hover:text-black">
+                <a href={href!} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex size-10 items-center justify-center rounded-md border border-white/30 transition-colors hover:bg-white hover:text-black">
                   <Icon className="size-5" />
                 </a>
               </li>

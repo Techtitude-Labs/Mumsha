@@ -90,7 +90,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             <InfoRow icon={Truck} title="Delivery across Sri Lanka">
               {settings.deliveryFee === 0 ? "Free delivery." : `Delivery from ${lkr(settings.localDistrict ? Math.min(settings.localDeliveryFee, settings.deliveryFee) : settings.deliveryFee)}.`}
               {settings.freeDeliveryThreshold > 0 && ` Free on orders over ${lkr(settings.freeDeliveryThreshold)}.`}{" "}
-              <Link href="/shipping" className={link}>Read more</Link>
+              <Link href="/delivery-info" className={link}>Read more</Link>
             </InfoRow>
             <InfoRow icon={Store} title="Order through WhatsApp">
               No account or online checkout. Send us an enquiry and we will confirm price, size and delivery with you.

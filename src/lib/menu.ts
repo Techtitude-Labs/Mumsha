@@ -40,7 +40,13 @@ export function defaultMenu(categories: Category[], leagues: LeagueLink[]): Menu
     },
     { label: "On Sale", href: "/shop?sale=1", children: [] },
     { label: "About Us", href: "/about", children: [] },
+    { label: "Contact Us", href: "/contact", children: [] },
   ];
+}
+
+/** Contact Us is always in the header, including when the owner saved a menu without it. */
+export function withContactLink(menu: MenuItem[]): MenuItem[] {
+  return menu.some((item) => item.href === "/contact") ? menu : [...menu, { label: "Contact Us", href: "/contact", children: [] }];
 }
 
 /** Ready-made places a menu item can point to. */
@@ -52,9 +58,9 @@ export function menuDestinations(categories: Category[], leagues: LeagueLink[]):
         { label: "Shop all", href: "/shop" },
         { label: "New arrivals", href: "/shop?sort=newest" },
         { label: "On sale", href: "/shop?sale=1" },
-        { label: "25/26 Season", href: "/shop?season=current" },
         { label: "About Us", href: "/about" },
-        { label: "Delivery info", href: "/shipping" },
+        { label: "Contact Us", href: "/contact" },
+        { label: "Delivery info", href: "/delivery-info" },
       ],
     },
     { group: "Categories", links: categories.map((c) => ({ label: c.name, href: `/shop?category=${c.slug}` })) },

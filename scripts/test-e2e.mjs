@@ -533,7 +533,7 @@ async function main() {
   });
 
   await test("every page renders", async () => {
-    const pages = ["/", "/shop", "/shop?category=retro&sort=best-selling", "/product/brazil-home-jersey", "/saved", "/about", "/shipping", "/privacy"];
+    const pages = ["/", "/shop", "/shop?category=retro&sort=best-selling", "/product/brazil-home-jersey", "/saved", "/about", "/delivery-info", "/privacy"];
     for (const url of pages) assert.equal((await call(url)).status, 200, url);
     const adminPages = ["/admin", "/admin/orders", `/admin/orders/${first.id}`, "/admin/products", "/admin/products/new", `/admin/products/${other.id}`, "/admin/categories", "/admin/reviews", "/admin/reviews?status=pending&rating=5&page=2", "/admin/settings", "/admin/banners", "/admin/bulk-requests", "/admin/bulk-pricing", "/admin/logos", "/admin/profile", "/admin/products?visibility=hidden&category=1"];
     for (const url of adminPages) {

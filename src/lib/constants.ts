@@ -87,6 +87,9 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 export const BULK_STATUSES = ["new", "pending", "contacted", "quoted", "confirmed", "rejected"] as const;
 export type BulkStatus = (typeof BULK_STATUSES)[number];
 
+/** Marks a request sent from the Contact Us page rather than from a product. */
+export const CONTACT_CATEGORY = "Contact page";
+
 /** Where a banner can appear on the homepage, in page order. */
 export const BANNER_PLACEMENTS = [
   { value: "hero", label: "Homepage hero", hint: "Replaces the hanging-jersey hero. Only the first visible banner is used.", size: "1440 × 714 px", phoneSize: "800 × 1000 px" },

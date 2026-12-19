@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import type { MenuItem } from "@/lib/menu";
+import { withContactLink, type MenuItem } from "@/lib/menu";
 import { cn } from "@/lib/utils";
 import { usesLightHeader } from "./header-theme";
 import { Logo } from "./logo";
@@ -26,6 +26,7 @@ const badge = "absolute top-0 right-0 flex h-4 min-w-4 items-center justify-cent
 
 export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { shopName: string; logoUrl: string; socials: Social[]; menu: MenuItem[]; currency: string }) {
   const router = useRouter();
+  const items = withContactLink(menu);
   const light = usesLightHeader(usePathname());
   const savedCount = useSaved().length;
   const [searchOpen, setSearchOpen] = useState(false);
@@ -51,9 +52,10 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
         <div className="hidden border-b font-shop text-[11px] sm:block">
           <div className="mx-auto flex h-7 w-full max-w-7xl items-center justify-between px-6">
             <ul className="flex gap-4">
-              <li><Link href="/about">Our Story</Link></li>
-              <li><Link href="/shipping">Delivery Info</Link></li>
-              <li><Link href="/privacy">Help &amp; Policies</Link></li>
+              <li><Link href="/about">About Us</Link></li>
+              <li><Link href="/contact">Contact Us</Link></li>
+              <li><Link href="/delivery-info">Delivery Info</Link></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
             </ul>
             <div className="flex items-center gap-3">
               {socials.length > 0 && (
@@ -84,7 +86,7 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
             <SheetContent side="left" className="w-72 overflow-y-auto border-0 bg-brand text-white">
               <SheetTitle className="px-5 pt-5 text-lg font-bold text-white uppercase">Menu</SheetTitle>
               <nav className="flex flex-col gap-1 px-5 pb-8">
-                {[{ label: "Shop all", href: "/shop", children: [] }, ...menu].map((item, i) => (
+                {[{ label: "Shop all", href: "/shop", children: [] }, ...items].map((item, i) => (
                   <MobileItem key={i} item={item} onNavigate={() => setMenuOpen(false)} />
                 ))}
               </nav>
@@ -103,7 +105,7 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
           </Link>
 
           <nav className={cn("hidden flex-1 items-center gap-6 lg:flex", light ? "lg:flex-none lg:justify-center" : "justify-center xl:gap-10")} aria-label="Main">
-            {menu.map((item, i) =>
+            {items.map((item, i) =>
               item.children.length === 0 ? (
                 <Link key={i} href={item.href} className={linkClass}>
                   {item.label}

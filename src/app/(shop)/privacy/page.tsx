@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getSettings } from "@/server/settings";
 
-export const metadata: Metadata = { title: "Privacy & Policies" };
+export const metadata: Metadata = { title: "Privacy Policy" };
 
 const SECTIONS = [
   {
@@ -29,15 +29,17 @@ const SECTIONS = [
 export default async function PrivacyPage() {
   const { shopName } = await getSettings();
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="section-title mb-2">Privacy & Policies</h1>
-      <p className="text-sm text-muted-foreground">How {shopName} handles your information.</p>
-      {SECTIONS.map((section) => (
-        <section key={section.title} className="mt-6">
-          <h2 className="mb-1 font-bold uppercase">{section.title}</h2>
-          <p className="text-sm leading-relaxed">{section.body}</p>
-        </section>
-      ))}
+    <div className="wrap py-10">
+      <div className="max-w-2xl">
+        <h1 className="section-title mb-2">Privacy Policy</h1>
+        <p className="text-sm text-muted-foreground">How {shopName} handles your information.</p>
+        {SECTIONS.map((section) => (
+          <section key={section.title} className="mt-6">
+            <h2 className="mb-1 font-bold uppercase">{section.title}</h2>
+            <p className="text-sm leading-relaxed">{section.body}</p>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

@@ -101,7 +101,7 @@ function Links({ shopName, logoUrl, counts, onNavigate, signOut }: { shopName: s
             </Link>
           );
         })}
-        <Link href="/" className={cn(item, "mt-auto hover:bg-white/10")}>
+        <Link href="/" target="_blank" rel="noopener noreferrer" className={cn(item, "mt-auto hover:bg-white/10")}>
           <NavIcon name="view-shop" /> View shop
         </Link>
         <button type="button" onClick={signOut} className={cn(item, "hover:bg-white/10")}>

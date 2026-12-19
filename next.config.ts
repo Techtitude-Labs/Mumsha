@@ -25,7 +25,11 @@ const nextConfig: NextConfig = {
   },
   // The shop takes enquiries on WhatsApp, so there is no cart or checkout.
   async redirects() {
-    return ["/cart", "/checkout"].map((source) => ({ source, destination: "/shop", permanent: false }));
+    return [
+      ...["/cart", "/checkout"].map((source) => ({ source, destination: "/shop", permanent: false })),
+      // The page used to be called Shipping Information.
+      { source: "/shipping", destination: "/delivery-info", permanent: false },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

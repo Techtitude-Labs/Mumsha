@@ -1,6 +1,5 @@
 import { X } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ShopCard } from "@/components/shop/shop-card";
 import { FilterDrawer, FilterSidebar } from "@/components/shop/shop-filters";
@@ -99,15 +98,10 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
         })}
       </nav>
 
-      {current && (current.imageUrl || current.description) && (
-        <div className="flex items-center gap-4 border-b py-4">
-          {current.imageUrl && (
-            <Image src={current.imageUrl} alt="" width={96} height={96} unoptimized={current.imageUrl.startsWith("/uploads/")} className="size-20 shrink-0 object-cover sm:size-24" />
-          )}
-          <div>
-            <p className="text-base font-bold uppercase">{current.name}</p>
-            {current.description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{current.description}</p>}
-          </div>
+      {current?.description && (
+        <div className="border-b py-4">
+          <p className="text-base font-bold uppercase">{current.name}</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{current.description}</p>
         </div>
       )}
 

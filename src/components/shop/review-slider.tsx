@@ -77,16 +77,21 @@ export function ReviewSlider({ items, sample }: { items: Review[]; sample: boole
 
   const go = useCallback(
     (dir: -1 | 1) => {
-      if (dir === 1) setIndex((i) => i + 1);
-      else if (index === 0) jump(count, count - 1);
-      else setIndex((i) => i - 1);
+      if (dir === 1) {
+        // The end-of-slide event can be missed (hidden tab), so rewind here too and never run past the copies.
+        if (index >= count) jump(index % count, (index % count) + 1);
+        else setIndex(index + 1);
+      } else if (index === 0) jump(count, count - 1);
+      else setIndex(index - 1);
     },
     [index, count, jump],
   );
 
   useEffect(() => {
     if (paused || count === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => go(1), STEP_MS);
+    const timer = setInterval(() => {
+      if (!document.hidden) go(1);
+    }, STEP_MS);
     return () => clearInterval(timer);
   }, [paused, count, go]);
 
