@@ -32,6 +32,9 @@ export function PurchasePanel({ product }: { product: ProductView }) {
 
   return (
     <div>
+      {fabrics.length > 0 && product.priceMax > 0 && (
+        <p className="mb-3 text-2xl font-bold">{lkrShort(product.priceMin, product.priceMax)}</p>
+      )}
       {fabrics.length > 0 ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border bg-neutral-50 px-4 py-3">
           <div>
@@ -62,12 +65,12 @@ export function PurchasePanel({ product }: { product: ProductView }) {
         </div>
       ) : product.priceMax > 0 && (
         <div className="flex flex-wrap items-baseline gap-x-3 border-b pb-4">
-          <p className="text-2xl font-bold">{size ? lkrShort(size.price) : lkrShort(product.priceMin, product.priceMax)}</p>
+          <p className="text-2xl font-bold">{lkrShort(product.priceMin, product.priceMax)}</p>
           {discounted && (
             <>
               <s className="text-[13px] text-muted-foreground">
                 <span className="sr-only">Original price </span>
-                {size ? lkrShort(size.originalPrice) : lkrShort(product.originalMin, product.originalMax)}
+                {lkrShort(product.price)}
               </s>
               <span className="text-[13px] font-bold text-brand">-{discountPercent(product)}%</span>
             </>

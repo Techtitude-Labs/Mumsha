@@ -9,7 +9,7 @@ export function Price({ product, className }: { product: ProductView; className?
       {discounted && (
         <s className="text-muted-foreground">
           <span className="sr-only">Original price </span>
-          {lkrRange(product.originalMin, product.originalMax)}
+          {lkrRange(product.price, product.price)}
         </s>
       )}
       <span className={cn(discounted && "font-semibold text-brand")}>

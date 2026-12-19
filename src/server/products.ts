@@ -29,9 +29,11 @@ import {
 } from "@/lib/constants";
 import { slugify } from "@/lib/format";
 import type { ProductView } from "@/lib/types";
+import type { FabricPricing } from "@/lib/bulk-pricing";
 import type { ProductInput, ProductPatch } from "@/lib/validation";
 import { destroyImages } from "./images";
 import { AppError, notFoundError } from "./errors";
+import { getSettings } from "./settings";
 
 async function queryDetailed(options: {
   where?: SQL;
@@ -51,19 +53,22 @@ async function queryDetailed(options: {
 
 export type ProductRecord = Awaited<ReturnType<typeof queryDetailed>>[number];
 
-/** The public shape of a product: no sales figures or hidden sizes. */
-export function toProductView(row: ProductRecord): ProductView {
-  const base = row.discountPrice ?? row.price;
-  const sizes = row.sizes
-    .filter((s) => s.isActive)
-    .map((s) => ({
-      id: s.id,
-      size: s.size,
-      price: base + s.priceAdjustment,
-      originalPrice: row.price + s.priceAdjustment,
-    }));
-  const prices = sizes.map((s) => s.price);
-  const originals = sizes.map((s) => s.originalPrice);
+/**
+ * The public shape of a product: no sales figures or hidden sizes.
+ * The price comes from the product's fabrics when it has any, never from the size.
+ */
+export function toProductView(row: ProductRecord, fabricPricing: FabricPricing[]): ProductView {
+  const byFabric = row.fabrics.length > 0;
+  // A price of 0 means it was left open on the Bulk Pricing page.
+  const fabricPrices = fabricPricing
+    .filter((f) => row.fabrics.includes(f.name))
+    .flatMap((f) => f.tiers.flatMap((t) => [t.priceFrom, t.priceTo]))
+    .filter((price) => price > 0);
+  const discountPrice = byFabric ? null : row.discountPrice;
+  const base = discountPrice ?? row.price;
+  const priceMin = byFabric ? (fabricPrices.length ? Math.min(...fabricPrices) : 0) : base;
+  const priceMax = byFabric ? (fabricPrices.length ? Math.max(...fabricPrices) : 0) : base;
+  const sizes = row.sizes.filter((s) => s.isActive).map((s) => ({ id: s.id, size: s.size }));
   return {
     id: row.id,
     slug: row.slug,
@@ -78,11 +83,9 @@ export function toProductView(row: ProductRecord): ProductView {
     description: row.description,
     category: { name: row.category.name, slug: row.category.slug },
     price: row.price,
-    discountPrice: row.discountPrice,
-    priceMin: prices.length ? Math.min(...prices) : base,
-    priceMax: prices.length ? Math.max(...prices) : base,
-    originalMin: originals.length ? Math.min(...originals) : row.price,
-    originalMax: originals.length ? Math.max(...originals) : row.price,
+    discountPrice,
+    priceMin,
+    priceMax,
     colors: row.colors,
     features: row.features,
     specifications: row.specifications,
@@ -177,7 +180,7 @@ export async function listProducts(filters: ProductFilters = {}) {
   const pageSize = Math.min(Math.max(filters.pageSize ?? 24, 1), 60);
   const page = Math.max(filters.page ?? 1, 1);
   const where = await publicWhere(filters);
-  const [rows, [totals]] = await Promise.all([
+  const [rows, [totals], { fabrics }] = await Promise.all([
     queryDetailed({
       where,
       orderBy: orderFor(filters.sort ?? "newest"),
@@ -185,9 +188,10 @@ export async function listProducts(filters: ProductFilters = {}) {
       offset: (page - 1) * pageSize,
     }),
     db.select({ total: count() }).from(products).where(where),
+    getSettings(),
   ]);
   return {
-    items: rows.map(toProductView),
+    items: rows.map((row) => toProductView(row, fabrics)),
     total: totals.total,
     page,
     pageCount: Math.max(1, Math.ceil(totals.total / pageSize)),
@@ -199,9 +203,10 @@ export async function listProductsByIds(ids: number[]): Promise<ProductView[]> {
   if (ids.length === 0) return [];
   const rows = await queryDetailed({ where: and(await publicWhere({}), inArray(products.id, ids)) });
   const byId = new Map(rows.map((row) => [row.id, row]));
+  const { fabrics } = await getSettings();
   return ids.flatMap((id) => {
     const row = byId.get(id);
-    return row ? [toProductView(row)] : [];
+    return row ? [toProductView(row, fabrics)] : [];
   });
 }
 
@@ -231,7 +236,7 @@ export async function getProductBySlugOrId(key: string, includeHidden = false): 
   const match = /^\d+$/.test(key) ? eq(products.id, Number(key)) : eq(products.slug, key);
   const where = includeHidden ? and(isNull(products.archivedAt), match) : and(await publicWhere({}), match);
   const [row] = await queryDetailed({ where, limit: 1 });
-  return row ? toProductView(row) : null;
+  return row ? toProductView(row, (await getSettings()).fabrics) : null;
 }
 
 // ---- Admin ----

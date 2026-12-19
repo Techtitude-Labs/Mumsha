@@ -3,8 +3,6 @@ import type { Gender, KitType } from "./constants";
 export type SizeView = {
   id: number;
   size: string;
-  price: number;
-  originalPrice: number;
 };
 
 export type ProductView = {
@@ -23,8 +21,6 @@ export type ProductView = {
   discountPrice: number | null;
   priceMin: number;
   priceMax: number;
-  originalMin: number;
-  originalMax: number;
   colors: string[];
   features: string[];
   specifications: { label: string; value: string }[];

@@ -304,7 +304,7 @@ export function ProductForm({
       <Panel title="Fabric (optional)">
         <p className="mb-3 text-xs text-muted-foreground">
           Choose the fabrics this product comes in. Customers pick one on the product page and see its bulk prices by quantity. Add or change fabrics and their prices on the{" "}
-          <Link href="/admin/bulk-pricing" className="font-semibold underline">Bulk Pricing</Link> page. When fabrics are chosen, they replace the single price below.
+          <Link href="/admin/bulk-pricing" className="font-semibold underline">Bulk Pricing</Link> page. When fabrics are chosen, the shop shows the lowest to highest of their prices instead of a single price.
         </p>
         {fabricOptions.length === 0 ? (
           <p className="text-sm">No fabrics yet. Add them on the Bulk Pricing page first.</p>
@@ -371,7 +371,6 @@ export function ProductForm({
             <thead>
               <tr className="text-left text-xs uppercase">
                 <th className="pr-2 pb-2">Size</th>
-                <th className="pr-2 pb-2">Extra price (LKR)</th>
                 <th className="pb-2"><span className="sr-only">Remove</span></th>
               </tr>
             </thead>
@@ -380,9 +379,6 @@ export function ProductForm({
                 <tr key={row.key} className="align-top">
                   <td className="pr-2 pb-2">
                     <input required maxLength={20} list="size-options" aria-label="Size" value={row.size} onChange={(e) => setSize(row.key, { size: e.target.value })} className={field} />
-                  </td>
-                  <td className="pr-2 pb-2">
-                    <input type="number" min={0} aria-label="Extra price" value={row.priceAdjustment} onChange={(e) => setSize(row.key, { priceAdjustment: e.target.value })} className={field} />
                   </td>
                   <td className="pb-2">
                     <button type="button" className="mt-2 p-1 text-destructive disabled:opacity-30" disabled={values.sizes.length === 1} onClick={() => set("sizes", values.sizes.filter((s) => s.key !== row.key))} aria-label={`Remove size ${row.size}`}>

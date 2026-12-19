@@ -42,7 +42,7 @@ export function ShopCard({ product, priority }: { product: ProductView; priority
           {product.discountPrice !== null && (
             <s className="text-xs text-muted-foreground">
               <span className="sr-only">Original price </span>
-              {lkrShort(product.originalMin, product.originalMax)}
+              {lkrShort(product.price)}
             </s>
           )}
         </p>
