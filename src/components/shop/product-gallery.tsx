@@ -24,7 +24,7 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
     <div className="@container mx-auto w-full sm:max-w-[30rem] lg:max-w-none">
       <div className="flex justify-center gap-2 px-3 pt-3 sm:gap-4 sm:px-0 sm:pt-0">
         {list.length > 1 && (
-          <div className="relative w-[calc(19.355cqw-11.35px)] shrink-0 sm:w-[calc((100cqw-64px)/6)] lg:w-[calc((60cqw-48px)/5)]">
+          <div className="relative w-[calc(19.355cqw-11.35px)] shrink-0 sm:w-[calc((100cqw-64px)/6)] lg:w-[calc((80cqw-48px)/5)]">
             <ul className="no-scrollbar absolute inset-0 flex flex-col gap-2 overflow-y-auto sm:gap-3">
               {list.map((image, i) => (
                 <li key={`${image.url}-${i}`} className="shrink-0">
@@ -51,10 +51,10 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
             const strip = event.currentTarget;
             setIndex(Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth)));
           }}
-          className="no-scrollbar flex min-w-0 flex-1 snap-x snap-mandatory self-start overflow-x-auto bg-white lg:w-[60cqw] lg:flex-none"
+          className="no-scrollbar flex min-w-0 flex-1 snap-x snap-mandatory self-start overflow-x-auto bg-white"
         >
           {list.map((image, i) => (
-            <li key={`${image.url}-${i}`} className="relative aspect-[5/6] w-full shrink-0 snap-center sm:aspect-square">
+            <li key={`${image.url}-${i}`} className="relative aspect-[5/6] w-full shrink-0 snap-center sm:aspect-square lg:aspect-auto lg:h-[80cqw]">
               <ProductImage src={image.url} alt={image.alt} sizes="(min-width: 768px) 42vw, 85vw" quality={90} priority={i === 0} className="object-contain" />
               {image.url && (
                 <button type="button" onClick={() => setOpen(true)} aria-label={`Look closer at picture ${i + 1}`} className="absolute inset-0 cursor-zoom-in">

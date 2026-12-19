@@ -77,7 +77,7 @@ export function BannerView({ banner, heading: Heading = "h2" }: { banner: Banner
         {hasText && (
           <>
             <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 to-transparent", hero ? "@[640px]:from-black/50" : "@[640px]:hidden")} />
-            <div className={cn("relative px-5 pb-6", hero ? "w-full @[640px]:px-[3cqw] @[640px]:pb-[1.5cqw]" : "@[640px]:w-[42%] @[640px]:px-[3cqw] @[640px]:pb-0")}>
+            <div className={cn("relative px-3 pb-6 @[640px]:px-[max(1.5rem,(100cqw-80rem)/2+1.5rem)]", hero ? "w-full @[640px]:pb-[1.5cqw]" : "@[640px]:w-[calc(42%+max(0px,(100%-80rem)/2))] @[640px]:pb-0")}>
               {subtitle && <p className="text-xs font-semibold tracking-[0.25em] uppercase @[640px]:text-sm">{subtitle}</p>}
               {title && (
                 <Heading className={cn("mt-2 leading-[1.02] font-extrabold uppercase drop-shadow-lg", hero ? "text-[clamp(2.5rem,7cqw,6.75rem)]" : "text-[clamp(1.9rem,4.6cqw,4.5rem)]")}>

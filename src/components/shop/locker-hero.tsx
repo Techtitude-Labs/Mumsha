@@ -95,10 +95,10 @@ export function LockerHero({ eyebrow, heading, products }: { eyebrow: string; he
       </div>
 
       {/* Below the photo on phones and tablets; over the lower shelves on wider screens. */}
-      <div className="relative z-20 flex items-center justify-between gap-3 px-4 py-5 text-left lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-gradient-to-t lg:from-black/90 lg:to-transparent lg:px-[3vw] lg:pt-10 lg:pb-6">
+      <div className="relative z-20 flex items-center justify-between gap-3 px-3 py-5 text-left sm:px-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-gradient-to-t lg:from-black/90 lg:to-transparent lg:px-[max(1.5rem,(100%-80rem)/2+1.5rem)] lg:pt-10 lg:pb-6">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold tracking-[0.12em] uppercase sm:text-xs sm:tracking-[0.25em]">{eyebrow}</p>
-          <h1 className="text-[clamp(1.15rem,5.2vw,2rem)] leading-tight font-extrabold uppercase drop-shadow-lg lg:text-[clamp(1.6rem,3.5vw,3.5rem)]">{heading}</h1>
+          <h1 className="text-[clamp(1.15rem,5.2vw,2rem)] leading-tight font-extrabold uppercase drop-shadow-lg lg:text-[clamp(1.6rem,3.2vw,3rem)]">{heading}</h1>
         </div>
         <Link href="/shop" className="shrink-0 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-black uppercase transition-colors hover:bg-brand hover:text-white sm:px-8 sm:py-3 sm:text-sm">
           Shop Now

@@ -76,7 +76,7 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
       )}
 
       <header className={cn("sticky top-0 z-40", light ? "border-b bg-white font-shop text-black" : "border-t border-white/15 bg-brand text-white")}>
-        <div className={cn("flex h-14 items-center gap-3 px-3 sm:px-6", light && "mx-auto w-full max-w-7xl")}>
+        <div className={"wrap flex h-14 items-center gap-3"}>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger className="-ml-1 p-2 lg:hidden" aria-label="Open menu">
               <Menu className="size-5" />
@@ -141,7 +141,7 @@ export function SiteHeader({ shopName, logoUrl, socials, menu, currency }: { sho
             )}
           </nav>
 
-          <div className={cn("ml-auto flex items-center lg:ml-0", light && "lg:flex-1 lg:basis-0 lg:justify-end")}>
+          <div className={cn("-mr-2 ml-auto flex items-center lg:ml-0", light && "lg:flex-1 lg:basis-0 lg:justify-end")}>
             <button type="button" className="p-2" aria-label={searchOpen ? "Close search" : "Search"} aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>
               {searchOpen ? <X className="size-5" /> : <Search className="size-5" />}
             </button>

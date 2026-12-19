@@ -64,7 +64,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
   return (
     <div className="mx-auto w-full max-w-7xl pb-12 font-shop sm:px-6 sm:pt-6">
-      <div className="grid items-start gap-x-8 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr] lg:gap-x-12">
+      <div className="grid items-start gap-x-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr] lg:grid-cols-2 lg:gap-x-12">
         <ProductGallery key={product.id} images={product.images} name={product.name} />
 
         <div className="px-4 pt-4 sm:px-0 md:row-span-2 md:pt-0">

@@ -88,9 +88,12 @@
 /* Side padding shared by every full-width section, matching the reference. */
 @utility wrap {
   width: 100%;
-  max-width: 100rem;
+  max-width: 80rem;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 2.36vw, 2.25rem);
+  padding-inline: 0.75rem;
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
 }
 
 @utility section-title {

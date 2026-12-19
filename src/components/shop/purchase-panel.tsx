@@ -11,7 +11,7 @@ import { Modal } from "./modal";
 import { discountPercent } from "./price";
 
 const label = "mb-2 text-xs text-muted-foreground";
-const choice = "min-w-14 rounded-md border px-3 py-2 text-[13px] font-semibold";
+const choice = "min-w-12 sm:min-w-14 rounded-md border px-3 py-2 text-[13px] font-semibold";
 const chosen = "border-black bg-black text-white";
 const unchosen = "border-input hover:border-black";
 

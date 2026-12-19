@@ -72,7 +72,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
         <div className="wrap">
           <ul className="flex flex-wrap justify-center gap-x-4 gap-y-8 border-t border-white/20 py-8 text-center">
             {contacts.map(({ title, Icon, content }) => (
-              <li key={title} className="flex grow basis-56 flex-col items-center gap-2">
+              <li key={title} className="flex grow basis-56 flex-col items-center gap-2 sm:basis-[40%] lg:basis-56">
                 <span className="flex size-11 items-center justify-center rounded-full bg-white/10">
                   <Icon className="size-6" />
                 </span>
